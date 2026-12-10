@@ -42,7 +42,7 @@ Captures referred to below are in `<captures folder>`; every claim's evidence is
 - **Narration:** "<exact words, as they will be spoken>"
 - **Label:** <section tag, if this scene starts one>
 - **Caption:** <one line, under about 70 characters, or none>
-- **Hold:** <seconds the key screen stays after the narration; at least 4 s for the product's own screens>
+- **Hold:** <seconds from the scene's last narrated word to the scene's end, with the key screen still showing; at least 4 s for the product's own screens (ProductPage scenes)>
 
 **2. <Scene title>.** (sources: ...)
 - **On screen:** ...
@@ -68,11 +68,11 @@ Captures referred to below are in `<captures folder>`; every claim's evidence is
 
 | Claim (as said or shown) | Evidence (file and line, or capture) |
 |---|---|
-| <claim> | <evidence> |
+| <claim> | <evidence, or "pending: <the file that is needed>" when it has not arrived> |
 
 ## Narration length
 
-About <W> words: <W / 152> minutes at 152 words a minute before pauses, about <estimate> with pauses and holds. `assemble-audio.mjs --placeholder` gives the timed length per scene.
+About <W> words (the sum of the `words` column that `assemble-audio.mjs` prints): <W / 152> minutes at 152 words a minute before pauses, about <estimate> with pauses and holds. `assemble-audio.mjs --placeholder` gives the timed length per scene.
 
 ## Changes from draft <N-1>
 

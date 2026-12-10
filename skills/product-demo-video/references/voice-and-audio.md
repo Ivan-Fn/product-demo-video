@@ -8,9 +8,9 @@ What was measured with ElevenLabs' Eleven v4 model, and how `voice.mjs` and `ass
 
 ```json
 {
-  "voice": {"voice_id": "...", "model": "eleven_v4", "format": "mp3_44100_192", "seed": 365,
+  "voice": {"voice_id": "...", "model": "eleven_v4", "format": "mp3_44100_128", "seed": 365,
             "settings": {"stability": 0.75, "similarity_boost": 0.75, "style": 0, "use_speaker_boost": true}},
-  "say": {"Reachline": "Reach-line"},
+  "say": {"Tarnwell": "Tarn-well"},
   "scenes": [
     {"id": "s01", "lead": 0.3, "tail": 0.6, "sentences": ["First sentence.", "Second sentence."], "pauses": [0.5]},
     {"id": "s09", "lead": 0, "tail": 2.4, "sentences": []}
@@ -21,6 +21,8 @@ What was measured with ElevenLabs' Eleven v4 model, and how `voice.mjs` and `ass
 - `say` maps a written word to the spelling the voice should read. It applies only to the request text. Timing and scene anchors keep the written words: `assemble-audio.mjs` maps the spoken word times back onto the written sentence.
 - A sentence may be an object: `{"text": "...", "take": "t2"}` uses a newer take for that sentence only; `{"text": "...", "split": ["tools,"]}` cuts the take after that word, at the quietest 20 ms before the next word, so a pause can go inside a long sentence. Each split adds one entry to `pauses`.
 - A scene with no sentences is a silent hold (an end card).
+- Scene ids become file names: letters, digits, `-` and `_` only. `master`, `bed`, `build`, `timing`, `source`, `props` and `scene` are reserved.
+- Optional top-level keys for the `say` placeholder: `placeholder_voice` (a macOS voice name) and `placeholder_rate` (words a minute, default 152).
 
 ## Eleven v4: what works
 
@@ -32,7 +34,7 @@ What was measured with ElevenLabs' Eleven v4 model, and how `voice.mjs` and `ass
 | Stability | 0.75 for an even, unemotional narrator; style 0 |
 | Stitching | `previous_request_ids`, up to 3, keeps the voice continuous across requests. Ids must be under 2 hours old |
 | Normalisation | `apply_text_normalization: "on"` |
-| Output | `mp3_44100_192` works on mid plans; PCM needs a higher tier |
+| Output | `voice.mjs` accepts MP3 formats only. `mp3_44100_128` (the default) works on every plan; `mp3_44100_192` needs the Creator plan or higher |
 | Edges | each one-sentence file carries about 0.1 s of silence at each end |
 | Pronunciation | Spell acronyms and product names the way they should sound, in `say`. Whisper writes digits, so it cannot tell "V zero" from "V oh": listen once |
 
@@ -43,12 +45,14 @@ What was measured with ElevenLabs' Eleven v4 model, and how `voice.mjs` and `ass
 3. **Pause lengths that worked:** about 0.35 s inside a thought, 0.6 to 0.7 s before a new screen, 1.0 s before a verdict or a card the viewer must read, and longer where the product's screen needs its hold. Between scenes about 0.6 s in total (tail plus the next lead).
 4. **Never cut inside a word.** Splits go at the quietest point between two words, keeping about 0.1 s of the take's own pause on each side. Every piece gets a 12 ms fade.
 5. **Scene lengths land on whole frames** (1/30 s), so picture and sound never drift apart over a long film.
-6. **Small changes regenerate only the changed sentences.** Give the new sentence a new take name (`"take": "t2"`); every other take is reused.
+6. **Small changes regenerate only the changed sentences.** Give the new sentence a new take name (`"take": "t2"`); every other take is reused. A take is reused only if it was made by the same engine and voice from the same text, so a changed sentence under its old take name stops the run instead of reusing the old audio. A take is complete when its `.json` exists; the audio is written first and the `.json` last.
 7. **Budget characters before each run.** `voice.mjs --dry-run` prints the characters it would send; `--budget N` refuses to go over. Every request is logged in `voice/usage.log`.
 
 ## Placeholder voices
 
-Before the script is approved, time it without a voice: `assemble-audio.mjs --placeholder` estimates word times at 152 words a minute and writes silent stems and a real `timing.json`. To hear a draft, `voice.mjs --engine say` makes takes with the macOS `say` command (estimated word times). Neither is for a film anyone outside the team sees.
+Before the script is approved, time it without a voice: `assemble-audio.mjs --placeholder` estimates word times at 152 words a minute and writes silent stems and a real `timing.json`. To hear a draft, `voice.mjs --engine say --take s1` makes takes with the macOS `say` command at the same pace (estimated word times). Neither is for a film anyone outside the team sees.
+
+Neither timing matches the real voice exactly. The starter's example film runs 33.2 s as a placeholder build and 28.8 s from `say` takes at the same nominal pace. After the real voice is made, read the scene table that `assemble-audio.mjs` prints and restore each planned hold with the pauses and tails, in a new narration version.
 
 ## Mix and loudness
 

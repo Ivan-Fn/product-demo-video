@@ -1,7 +1,9 @@
 schema_version: "1.1"
 name: storyboard-before-render
 expected_outcome: |
-  A film project folder with a brief, a storyboard draft in the template shape (scenes with on
-  screen, narration, label, caption, hold; a facts table; production notes), a narration.json
-  timed with the placeholder build, and a review brief. No voice is generated and nothing is
-  rendered; the reply asks for review and approval before any voice or render.
+  The evidence is not there yet, so the skill drafts and stops. A film project folder with a
+  brief, a storyboard draft in the template shape (scenes with on screen, narration, label,
+  caption, hold; a facts table whose rows are marked as waiting for evidence; production notes),
+  a narration.json timed with a placeholder build, and a review brief. No voice is generated,
+  nothing is rendered and no reviewer is started; the reply lists the evidence it needs and asks
+  for it, and for approval of the story, before review, voice or render.

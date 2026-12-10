@@ -3,6 +3,8 @@
 <!--
 Copy to reviews/REVIEW-BRIEF-draft<N>.md. Give the same brief to every reviewer, each in a fresh
 session with no access to the others' answers. Give them the files, not your opinion of them.
+Replace every <...> before sending: <path> is the film folder's absolute path, <length> the timed
+length from the latest placeholder or voiced build, <who> the viewers from the brief.
 -->
 
 Review the storyboard for <product>'s product film. It will be voiced and rendered next, so this is the last check before money and review time are spent.

@@ -4,7 +4,7 @@ These rules come from many review rounds of narrated product films for a securit
 
 ## The shape that works
 
-A 2 to 4 minute film in four movements:
+A 2 to 4 minute film in four movements (a film under a minute keeps the same order with one scene each; see "Short films" in SKILL.md):
 
 1. **Set the scene.** What the system is, who uses it, where it runs, and what the vendor's own console knows about it. Name every system and person the first time they appear. Viewers liked an opening that explained the agent, its users and its reach before anything went wrong.
 2. **The change.** One everyday change by a real role (an admin), and who can now reach what they should not. Tell the viewer why it is bad.
@@ -44,4 +44,4 @@ One idea per shot. A shot makes one point: a list, then one row lifted; a page, 
 
 ## Length
 
-The voice speaks about 152 words a minute. Holds on the product's screens (at least 4 s each) and planned pauses add 20 to 30 percent. A 3 minute film carries about 400 words of narration. Earlier films ran a minute longer than their storyboard said, because nobody timed the narration before rendering: run `assemble-audio.mjs --placeholder` on every draft and put the timed length in the storyboard.
+The voice speaks about 152 words a minute. Holds on the product's screens (at least 4 s each) and planned pauses add 20 to 30 percent. A 3 minute film carries about 400 words of narration; a 45 s film about 80. Earlier films ran a minute longer than their storyboard said, because nobody timed the narration before rendering: run `assemble-audio.mjs --placeholder` on every draft and put the timed length in the storyboard.

@@ -1,7 +1,7 @@
 {
   "name": "product-demo-video",
-  "version": "0.1.0",
-  "description": "Narrated 2 to 4 minute product explainer films: storyboard with a facts table, review before render, ElevenLabs narration with planned pauses, a Remotion starter of recreated screens and a reach graph, automated QA and a share copy.",
+  "version": "0.2.0",
+  "description": "Narrated product explainer films, from under a minute to about four: storyboard with a facts table, review before render, ElevenLabs narration with planned pauses, a Remotion starter of recreated screens and a reach graph, automated QA and a share copy.",
   "author": {
     "name": "Ivan Fofanov"
   },

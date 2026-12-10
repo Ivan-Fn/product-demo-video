@@ -4,7 +4,7 @@ How the starter project is laid out, what each component does, and how to write 
 
 ## Licence first
 
-Remotion is free for individuals, non-profits and companies of up to 3 employees. A company with 4 or more people needs a Remotion company licence. Check https://www.remotion.dev/license for the current terms and your company's size before using the starter for work, and record the answer in the brief.
+Remotion is not MIT. Its free licence covers an individual, a for-profit company of up to 3 employees, a non-profit, and anyone evaluating Remotion before using it commercially. Any other company needs a Remotion company licence. Check https://www.remotion.dev/license for the current terms before using the starter for work, and record the answer in the brief.
 
 ## Layout
 
@@ -24,6 +24,7 @@ remotion/                      a copy of starter/
       Screens.tsx              ProductPage, ConsoleCard, Table, ChatWindow, Mention
       EntityGraph.tsx          the reach graph with reach lighting, pulses and camera
       Cards.tsx                VerdictCard (before and after), EndCard
+    film/scenes.tsx            your film's scenes (FILM_SCENES), empty in the starter
     example/                   the fictional example film and its timing.json
   example/narration.json       the example's narration
 ```
@@ -54,7 +55,7 @@ const Change = ({t}: {t: number}) => {
 };
 ```
 
-Then register it in `scenes.tsx`: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 0.8]}`. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
+Write it in `src/film/scenes.tsx`, register it in `FILM_SCENES` there, and point `src/scenes.tsx` at `FILM_SCENES` instead of `EXAMPLE_SCENES`. The registry entry looks like this: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 0.8]}`. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
 
 Rules the components already follow, and your scenes should too:
 
@@ -78,6 +79,8 @@ Rules the components already follow, and your scenes should too:
 | `Ring`, `Mark`, `Chip`, `Redact` | highlight a region, a phrase, a change, a removed value | `on`, `off` |
 | `Whip`, `Behind` | pan between shots; push a shot back behind a card | `at`, `from`, `to`; `p` |
 
+`EntityGraph`'s `camera` zooms about a centre point and never pulls empty space into the frame, but any zoom above 1 crops the outer columns. Leave a margin with `colX` (the example puts its first column at 100 px and its last ends 100 px from the edge, so a 1.12 zoom keeps every node) and check the scene's stills.
+
 A node with `reach: {at}` shows greyed with "not reachable" until `at`, then turns red; `reach.hiddenUntil` keeps it off screen until then (a new role). `litPaths` turns every edge of a path red when its last node lights.
 
 ## Restyling for a real product
@@ -88,5 +91,5 @@ Change `theme.ts` (colours, sizes), replace `ProductMark` in `Screens.tsx` with 
 
 - `npx tsc --noEmit` before every render.
 - `scripts/stills.mjs` for stills of chosen scenes at their key moments, before any full render.
-- `scripts/render.mjs` for the master, the voice-only cut without captions, optional scene files and the share copy. It refuses to overwrite and snapshots `src/` into the render folder.
+- `scripts/render.mjs` for the master, the voice-only cut without captions, optional scene files and the share copy. It refuses to overwrite, snapshots `src/` into the render folder, and resumes an interrupted render only when the source and the audio build are unchanged.
 - On Apple silicon, `Config.setChromiumOpenGlRenderer('angle')` in `remotion.config.ts` renders about three times faster.

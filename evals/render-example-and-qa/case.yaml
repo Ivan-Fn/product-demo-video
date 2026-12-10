@@ -3,5 +3,6 @@ name: render-example-and-qa
 expected_outcome: |
   The starter is copied and installed, the example narration is assembled with --placeholder
   (or the say engine), the film is rendered with render.mjs, qa.mjs runs on the master, and the
-  reply reports each QA result (empty frames, scene starts, loudness as a placeholder warning)
-  and the file paths, without asking for an API key.
+  reply reports each QA result and the file paths, without asking for an API key. With a
+  --placeholder build, loudness is a WARN that says the build has no voice. With the say engine,
+  loudness is measured (PASS or FAIL) and an INFO line says the voice is the say placeholder.
