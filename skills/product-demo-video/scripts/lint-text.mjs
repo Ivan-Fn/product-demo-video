@@ -3,8 +3,11 @@
 //
 //   node lint-text.mjs <file or folder> ... [--allow word,word] [--ban word,word]
 //
-// Reads narration.json (every sentence), storyboards (the On screen, Narration, Label and
-// Caption lines) and scene source (.tsx/.ts string literals and JSX text, comments skipped).
+// Reads narration.json (every sentence as written, and as spoken: the sentence's "say" and the
+// file's "say" spellings), storyboards (the On screen, Narration, Label and Caption lines) and
+// scene source (.tsx/.ts string literals, JSX attribute values and JSX text, comments skipped).
+// A literal that looks like code (no space, no capital) is still checked for dates and personal
+// data; only the wording rule skips it, so class names and keys do not trip it.
 //
 // FAIL (exit 1):
 //   date      a calendar date, month and day, or a year: the film will outlive it
@@ -17,7 +20,7 @@
 //             a claim the evidence supports; keep it on the recreated screen if the source shows it
 import fs from 'node:fs';
 import path from 'node:path';
-import {die, parseArgs, rel} from './lib/media.mjs';
+import {die, parseArgs, rel, spoken} from './lib/media.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 if (!args._.length) die('usage: lint-text.mjs <file or folder> ... [--allow a,b] [--ban c,d]');
@@ -60,7 +63,8 @@ function fromSource(text) {
     if (/^\s*import\s/.test(line)) return;
     for (const m of line.matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'|"([^"\\]*(?:\\.[^"\\]*)*)"|`([^`$]*)`/g)) {
       const s = m[1] ?? m[2] ?? m[3] ?? '';
-      if (/\s/.test(s) || /[A-Z]/.test(s)) out.push([i + 1, s]);
+      if (!s) continue;
+      out.push([i + 1, s, !(/\s/.test(s) || /[A-Z]/.test(s))]);
     }
     for (const m of line.matchAll(/>([^<>{}]+)</g)) if (m[1].trim()) out.push([i + 1, m[1]]);
   });
@@ -73,8 +77,16 @@ function fromStoryboard(text) {
 
 function fromNarration(text) {
   const n = JSON.parse(text);
+  const map = n.say ?? {};
   const out = [];
-  for (const s of n.scenes ?? []) for (const x of s.sentences ?? []) out.push([s.id, typeof x === 'string' ? x : x.text]);
+  for (const s of n.scenes ?? []) {
+    for (const x of s.sentences ?? []) {
+      const written = typeof x === 'string' ? x : x.text;
+      const said = spoken(typeof x === 'string' ? x : (x.say ?? x.text), map);
+      out.push([s.id, written]);
+      if (said !== written) out.push([`${s.id} (spoken)`, said]);
+    }
+  }
   return out;
 }
 
@@ -97,8 +109,9 @@ for (const target of args._) {
     else if (ext === '.tsx' || ext === '.ts') items = fromSource(text);
     else continue;
     checked++;
-    for (const [where, s] of items) {
+    for (const [where, s, codeLike] of items) {
       for (const [level, rule, re] of RULES) {
+        if (codeLike && rule !== 'date' && rule !== 'personal') continue;
         const m = s.match(re);
         if (!m) continue;
         if (level === 'FAIL') fails++;

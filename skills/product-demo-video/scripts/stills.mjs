@@ -12,14 +12,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {FPS, die, ensureDir, ffmpeg, parseArgs, readJson, rel} from './lib/media.mjs';
+import {FPS, die, ensureDir, ffmpeg, parseArgs, positive, readJson, rel} from './lib/media.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 if (!args.project || !args.timing || !args.out) die('usage: stills.mjs --project remotion --timing audio/v1/timing.json --out qa/r1 [--scenes s01,s02] [--every 1.5]');
 const project = path.resolve(args.project);
 const timing = readJson(path.resolve(args.timing));
 const out = ensureDir(path.resolve(args.out));
-const every = Number(args.every ?? 1.5);
+const every = positive(args.every ?? 1.5, 'every');
 const scenes = args.scenes ? String(args.scenes).split(',') : timing.order;
 
 const bundle = path.join(out, '.bundle');

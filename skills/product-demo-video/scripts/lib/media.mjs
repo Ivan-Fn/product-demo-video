@@ -1,7 +1,8 @@
 // Shared helpers for the pipeline scripts: argument parsing, ffmpeg calls, audio decoding and
-// WAV writing, loudness measurement, word timing. Node 18 or later and ffmpeg on PATH; no npm
+// WAV writing, loudness measurement, word timing. Node 20.19 or later and ffmpeg on PATH; no npm
 // packages.
 import {spawnSync} from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -114,26 +115,32 @@ export function rms(x, from, len) {
   return Math.sqrt(s / Math.max(1, end - from) + 1e-12);
 }
 
-/** Quietest 20 ms point between a and b seconds: where to cut between two words. */
+/**
+ * Quietest 20 ms point between a and b seconds: where to cut between two words. The result
+ * always lies inside [a, b]. When the gap is shorter than the window, the cut goes at its
+ * middle, so it never lands inside the next word.
+ */
 export function quietPoint(x, a, b) {
   const i0 = Math.round(a * SR);
-  const i1 = Math.max(i0 + 1, Math.round(b * SR));
+  const i1 = Math.round(Math.max(a, b) * SR);
   const win = Math.round(0.02 * SR);
   const step = Math.round(0.005 * SR);
+  if (i1 - i0 < win) return {t: (i0 + i1) / 2 / SR, rms: rms(x, i0, Math.max(1, i1 - i0))};
   let best = Infinity;
   let at = Math.round((i0 + i1) / 2);
-  for (let i = i0; i < Math.max(i0 + 1, i1 - win); i += step) {
+  for (let i = i0; i + win <= i1; i += step) {
     const r = rms(x, i, win);
     if (r < best) {
       best = r;
       at = i + win / 2;
     }
   }
-  return {t: at / SR, rms: best};
+  return {t: Math.min(i1, Math.max(i0, at)) / SR, rms: best};
 }
 
-/** Words with start and end times from ElevenLabs character alignment. */
+/** Words with start and end times from ElevenLabs character alignment; null when there is none. */
 export function wordsFromAlignment(al) {
+  if (!al || !Array.isArray(al.characters) || !Array.isArray(al.character_start_times_seconds) || !Array.isArray(al.character_end_times_seconds)) return null;
   const out = [];
   let cur = '';
   let cs = 0;
@@ -203,6 +210,55 @@ export function readJson(file) {
 
 export const rel = (p) => path.relative(process.cwd(), p) || '.';
 
+/** sha256 of strings, buffers or files ({file: path}), in order. */
+export function sha256(...parts) {
+  const h = crypto.createHash('sha256');
+  for (const p of parts) {
+    if (p && typeof p === 'object' && 'file' in p) {
+      const fd = fs.openSync(p.file, 'r');
+      const buf = Buffer.alloc(1 << 20);
+      let n;
+      while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) h.update(buf.subarray(0, n));
+      fs.closeSync(fd);
+    } else h.update(typeof p === 'string' ? p : Buffer.from(p));
+    h.update('\0');
+  }
+  return h.digest('hex');
+}
+
+/** sha256 over every file under a folder, by relative path, skipping node_modules and dot folders. */
+export function hashTree(dir) {
+  const files = [];
+  const walk = (d) => {
+    for (const f of fs.readdirSync(d, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (f.name === 'node_modules' || f.name.startsWith('.')) continue;
+      const p = path.join(d, f.name);
+      if (f.isDirectory()) walk(p);
+      else files.push(p);
+    }
+  };
+  walk(dir);
+  return sha256(...files.flatMap((f) => [path.relative(dir, f), {file: f}]));
+}
+
+/** Write a file through a temporary name and a rename, so an interrupted run leaves no half file. */
+export function writeAtomic(file, data) {
+  const tmp = `${file}.part-${process.pid}`;
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
+
+/** A positive finite number from an option, or die naming the option. */
+export function positive(value, name) {
+  const n = Number(value);
+  if (value === true || value === '' || !Number.isFinite(n) || n <= 0) die(`--${name} must be a positive number, not ${JSON.stringify(value)}`);
+  return n;
+}
+
+/** Scene ids become file names: letters, digits, - and _ only, and not a name the scripts use. */
+export const SCENE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+export const RESERVED_IDS = new Set(['master', 'bed', 'build', 'timing', 'source', 'props', 'scene']);
+
 /** Normalised narration: every scene's sentences as {text, say, take, split}. */
 export function loadNarration(file) {
   const n = readJson(file);
@@ -210,6 +266,8 @@ export function loadNarration(file) {
   const ids = new Set();
   for (const s of n.scenes) {
     if (!s.id) die(`${file}: a scene has no id`);
+    if (typeof s.id !== 'string' || !SCENE_ID.test(s.id)) die(`${file}: scene id ${JSON.stringify(s.id)} may use only letters, digits, - and _ (it becomes a file name)`);
+    if (RESERVED_IDS.has(s.id.toLowerCase())) die(`${file}: scene id "${s.id}" is reserved for the build's own files; rename the scene`);
     if (ids.has(s.id)) die(`${file}: scene id ${s.id} is used twice`);
     ids.add(s.id);
     s.sentences = (s.sentences ?? []).map((x) => (typeof x === 'string' ? {text: x} : x));

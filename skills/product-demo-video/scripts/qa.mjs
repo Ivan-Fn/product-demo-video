@@ -9,16 +9,21 @@
 //    them: a sheet shows in a minute what scrubbing the film takes ten minutes to show.
 // 2. Empty frames: a frame is "background only" when its centre band (the area between the
 //    section tag and the caption) has almost no edges. FAIL on any stretch of --blank-seconds or
-//    more. With --timing, also FAIL when a scene's frame at 0.2 s is empty: the first element of
-//    every scene must be on screen by then.
+//    more, and when the frames cannot be decoded. With --timing, also FAIL when a scene's frame
+//    at 0.2 s is empty or missing (the first element of every scene must be on screen by then),
+//    and when the file's length differs from the timing by more than 0.1 s.
 // 3. Loudness: integrated loudness within 1 LU of --lufs (-16), true peak at or below -1 dBTP.
+//    A voiced build (timing without placeholder) that is silent FAILs.
 // 4. Size: with --max-mb, FAIL when the file is larger (share copies stay under 25 MB).
 // 5. Narration order (optional, --whisper): transcribes each scene (or the whole file) with
 //    Whisper and compares it with narration.json in order. Uses WHISPER_BIN if set, else
 //    mlx_whisper, else whisper on PATH. Whisper writes numbers as digits, so listen once for
-//    spelled-out acronyms and numbers it cannot tell apart.
+//    spelled-out acronyms and numbers it cannot tell apart. FAIL when a narrated scene is missing
+//    from the timing, when no sentence was compared, or when Whisper itself fails; WARN only when
+//    no Whisper is installed.
 //
-// Writes <out>/qa-report.md and <out>/qa.json. Exits 1 when any check FAILs.
+// --out must be a new folder (one QA round per folder, so a report never points at another
+// film's sheets). Writes <out>/qa-report.md and <out>/qa.json. Exits 1 when any check FAILs.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -29,7 +34,9 @@ const args = parseArgs(process.argv.slice(2), {flags: ['whisper']});
 const video = args._[0] && path.resolve(args._[0]);
 if (!video || !args.out) die('usage: qa.mjs <video.mp4> --out qa/v1 [--timing timing.json] [--narration narration.json] [--whisper] [--max-mb 25]');
 if (!fs.existsSync(video)) die(`${video} not found`);
-const out = ensureDir(path.resolve(args.out));
+const outPath = path.resolve(args.out);
+if (fs.existsSync(outPath) && fs.readdirSync(outPath).length) die(`${rel(outPath)} is not empty; use a new --out for each QA round`);
+const out = ensureDir(outPath);
 const timing = args.timing ? readJson(path.resolve(args.timing)) : null;
 const narration = args.narration ? loadNarration(path.resolve(args.narration)) : null;
 const every = Number(args.every ?? 2);
@@ -44,16 +51,19 @@ const add = (check, status, detail) => {
 };
 
 // ---------------------------------------------------------------- probe
-const probe = JSON.parse(spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_type,width,height,r_frame_rate', '-of', 'json', video], {encoding: 'utf8'}).stdout);
+const pr = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_type,width,height,r_frame_rate', '-of', 'json', video], {encoding: 'utf8'});
+if (pr.status !== 0) die(`ffprobe cannot read ${rel(video)}: ${pr.stderr}`);
+const probe = JSON.parse(pr.stdout);
 const duration = Number(probe.format.duration);
 const vstream = probe.streams.find((s) => s.codec_type === 'video');
+if (!vstream || !Number.isFinite(duration)) die(`${rel(video)} has no video stream or no duration`);
 const hasAudio = probe.streams.some((s) => s.codec_type === 'audio');
 const sizeMb = Number(probe.format.size) / 1e6;
 add('file', 'INFO', `${duration.toFixed(2)} s, ${vstream.width}x${vstream.height}, ${vstream.r_frame_rate} fps, ${sizeMb.toFixed(1)} MB`);
 
 // ---------------------------------------------------------------- contact sheets
 const sheetPattern = path.join(out, 'sheet-%02d.png');
-if (!fs.existsSync(path.join(out, 'sheet-01.png'))) ffmpeg(['-i', video, '-vf', `fps=1/${every},scale=384:216,tile=6x5:padding=4:color=white`, '-vsync', 'vfr', sheetPattern]);
+ffmpeg(['-i', video, '-vf', `fps=1/${every},scale=384:216,tile=6x5:padding=4:color=white`, '-vsync', 'vfr', sheetPattern]);
 const sheets = fs.readdirSync(out).filter((f) => /^sheet-\d+\.png$/.test(f));
 add('contact sheets', 'INFO', `${sheets.length} sheet(s), tile n (from 0) is ${every} x n seconds, 30 tiles a sheet: ${sheets.map((s) => rel(path.join(out, s))).join(', ')}`);
 
@@ -63,8 +73,11 @@ add('contact sheets', 'INFO', `${sheets.length} sheet(s), tile n (from 0) is ${e
 const W = 192;
 const H = 108;
 const SAMPLE_FPS = 10;
-const raw = spawnSync('ffmpeg', ['-v', 'error', '-i', video, '-vf', `fps=${SAMPLE_FPS},scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-'], {maxBuffer: 1 << 30}).stdout;
+const dec = spawnSync('ffmpeg', ['-v', 'error', '-i', video, '-vf', `fps=${SAMPLE_FPS},scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-'], {maxBuffer: 1 << 30});
+const raw = dec.stdout ?? Buffer.alloc(0);
 const n = Math.floor(raw.length / (W * H));
+const wantFrames = Math.floor(duration * SAMPLE_FPS);
+if (dec.status !== 0 || n === 0 || n < wantFrames * 0.95) add('decode', 'FAIL', `decoded ${n} of about ${wantFrames} sampled frames${dec.status !== 0 ? `; ffmpeg: ${(dec.stderr?.toString() ?? '').trim().slice(-200)}` : ''}`);
 const detail = new Float64Array(n);
 const y0 = Math.round(H * 0.12);
 const y1 = Math.round(H * 0.85);
@@ -95,29 +108,34 @@ for (let f = 0; f < n; ) {
   f = g;
 }
 const long = stretches.filter(([a, b]) => b - a >= blankSeconds - 1e-6);
-if (long.length) add('empty frames', 'FAIL', `background only for ${blankSeconds} s or more at ${long.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ')}`);
+if (n === 0) add('empty frames', 'FAIL', 'no frames decoded, so nothing was checked');
+else if (long.length) add('empty frames', 'FAIL', `background only for ${blankSeconds} s or more at ${long.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ')}`);
 else add('empty frames', 'PASS', `no stretch of ${blankSeconds} s or more with background only (shorter: ${stretches.length ? stretches.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ') : 'none'})`);
 
 if (timing) {
   const late = [];
   for (const id of timing.order) {
     const f = Math.round((timing.scenes[id].offset + 0.2) * SAMPLE_FPS);
-    if (f < n && empty(f)) late.push(`${id} at ${(timing.scenes[id].offset + 0.2).toFixed(1)} s`);
+    if (f >= n) late.push(`${id} at ${(timing.scenes[id].offset + 0.2).toFixed(1)} s (not in the file)`);
+    else if (empty(f)) late.push(`${id} at ${(timing.scenes[id].offset + 0.2).toFixed(1)} s`);
   }
-  if (late.length) add('scene starts', 'FAIL', `empty at 0.2 s into: ${late.join(', ')}`);
+  if (late.length) add('scene starts', 'FAIL', `empty or missing at 0.2 s into: ${late.join(', ')}`);
   else add('scene starts', 'PASS', `every scene shows content 0.2 s after it starts (${timing.order.length} scenes)`);
   const expected = timing.order.reduce((a, id) => a + timing.scenes[id].length, 0);
-  if (Math.abs(expected - duration) > 0.1) add('length', 'WARN', `timing.json adds up to ${expected.toFixed(2)} s; the file is ${duration.toFixed(2)} s. Was it rendered from this timing?`);
+  if (Math.abs(expected - duration) > 0.1) add('length', 'FAIL', `timing.json adds up to ${expected.toFixed(2)} s; the file is ${duration.toFixed(2)} s. Was it rendered from this timing?`);
+  else add('length', 'PASS', `${duration.toFixed(2)} s, as the timing says`);
 }
 
 // ---------------------------------------------------------------- loudness
-if (!hasAudio) add('loudness', 'WARN', 'no audio stream');
+const voiced = timing && !timing.placeholder;
+if (!hasAudio) add('loudness', voiced ? 'FAIL' : 'WARN', 'no audio stream');
 else if (timing?.placeholder) add('loudness', 'WARN', 'placeholder audio build (no voice); loudness is checked on a voiced build');
 else {
+  if (timing?.voice_engines?.includes('say')) add('voice', 'INFO', 'the voice is the macOS say placeholder; not for a film anyone outside the team sees');
   const m = measureLoudness(video, {I: target});
   const I = Number(m.input_i);
   const TP = Number(m.input_tp);
-  if (!Number.isFinite(I) || I < -60) add('loudness', 'WARN', `silent or nearly silent (${m.input_i} LUFS): placeholder audio?`);
+  if (!Number.isFinite(I) || I < -60) add('loudness', voiced ? 'FAIL' : 'WARN', `silent or nearly silent (${m.input_i} LUFS)${voiced ? ' although the timing is from a voiced build' : ': placeholder audio?'}`);
   else {
     const ok = Math.abs(I - target) <= 1 && TP <= -1.0;
     add('loudness', ok ? 'PASS' : 'FAIL', `${I.toFixed(1)} LUFS integrated (target ${target} ±1), true peak ${TP.toFixed(1)} dBTP (max -1.0), range ${Number(m.input_lra).toFixed(1)} LU`);
@@ -127,7 +145,8 @@ else {
 // ---------------------------------------------------------------- size
 if (args['max-mb']) {
   const max = Number(args['max-mb']);
-  add('size', sizeMb < max ? 'PASS' : 'FAIL', `${sizeMb.toFixed(1)} MB (limit ${max} MB)`);
+  if (!Number.isFinite(max) || max <= 0) die(`--max-mb must be a positive number, not ${JSON.stringify(args['max-mb'])}`);
+  add('size', sizeMb <= max ? 'PASS' : 'FAIL', `${sizeMb.toFixed(1)} MB (limit ${max} MB)`);
 }
 
 // ---------------------------------------------------------------- narration order (Whisper)
@@ -161,6 +180,8 @@ if (args.whisper) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pdv-whisper-'));
     const pieces = [];
     const spokenScenes = narration.scenes.filter((s) => s.sentences.length);
+    const missing = timing ? spokenScenes.filter((s) => !timing.scenes[s.id]).map((s) => s.id) : [];
+    if (missing.length) add('narration order', 'FAIL', `narrated scene(s) ${missing.join(', ')} are not in the timing; is this the narration the film was built from?`);
     if (timing) {
       for (const s of spokenScenes) {
         const d = timing.scenes[s.id];
@@ -188,7 +209,8 @@ if (args.whisper) {
       const got = (JSON.parse(fs.readFileSync(jf, 'utf8')).text ?? '').trim();
       rows.push({scene: p.id, similarity: +similarity(p.want, got).toFixed(2), heard: got, script: p.want});
     }
-    if (failure) add('narration order', 'WARN', failure);
+    if (failure) add('narration order', 'FAIL', failure);
+    else if (!rows.length) add('narration order', 'FAIL', 'no sentence was compared');
     else {
       fs.writeFileSync(path.join(out, 'whisper.json'), JSON.stringify(rows, null, 1));
       const worst = Math.min(...rows.map((x) => x.similarity));

@@ -13,6 +13,10 @@
 // --placeholder needs no takes: word times are estimated at --wpm and the voice is silent. It
 // times a storyboard before any voice is paid for, and it is how the example film renders.
 //
+// Build names: p1, p2 ... for --placeholder builds, s1, s2 ... for builds from macOS `say` takes,
+// v1, v2 ... for the real voice. Never reuse a name. The build is written to a temporary folder
+// beside --out and renamed when it is complete, so an interrupted build leaves --out free.
+//
 // Writes into --out (refuses an existing folder, so every build is kept):
 //   timing.json                 scene lengths, offsets, words, sentence segments
 //   master-voice.wav            voice only, -16 LUFS
@@ -22,18 +26,25 @@
 //   build.json                  the inputs and settings of this build
 import fs from 'node:fs';
 import path from 'node:path';
-import {FPS, SR, concat, decode, die, ensureDir, estimateWords, fade, ffmpeg, loadNarration, loudnorm, parseArgs, quietPoint, rel, remapWords, silence, takeName, writeWav} from './lib/media.mjs';
+import {FPS, SR, concat, decode, die, ensureDir, estimateWords, fade, ffmpeg, loadNarration, loudnorm, parseArgs, quietPoint, rel, remapWords, silence, spoken, takeName, writeWav} from './lib/media.mjs';
 
 const args = parseArgs(process.argv.slice(2), {flags: ['placeholder', 'pad', 'no-music']});
 if (!args.narration || !args.out || (!args['voice-dir'] && !args.placeholder)) die('usage: assemble-audio.mjs --narration narration.json --voice-dir voice --out audio/v1 [--take t1] [--placeholder] [--pad | --music file | --no-music]');
 const narration = loadNarration(args.narration);
-const OUT = path.resolve(args.out);
-if (fs.existsSync(OUT)) die(`${rel(OUT)} exists; pick a new version so earlier builds are kept`);
+const FINAL = path.resolve(args.out);
+if (fs.existsSync(FINAL)) die(`${rel(FINAL)} exists; pick a new version so earlier builds are kept`);
+// Work in a temporary folder beside the final one; rename it only when everything is written.
+const OUT = `${FINAL}.partial-${process.pid}`;
+let complete = false;
+process.on('exit', () => {
+  if (!complete) fs.rmSync(OUT, {recursive: true, force: true});
+});
 const placeholder = !!args.placeholder;
 const wpm = Number(args.wpm ?? 152);
 const take = args.take ?? 't1';
 const EDGE = 0.2;
 const VOICE = args['voice-dir'] ? path.resolve(args['voice-dir']) : null;
+const engines = new Set();
 
 // ---------------------------------------------------------------- pieces of one sentence
 function sentencePieces(sceneId, i, x) {
@@ -58,7 +69,11 @@ function sentencePieces(sceneId, i, x) {
   const base = path.join(VOICE, name);
   const file = ['.mp3', '.wav'].map((e) => base + e).find((f) => fs.existsSync(f));
   if (!file) die(`missing take ${rel(base)}.mp3 (run voice.mjs, or build with --placeholder)`);
+  if (!fs.existsSync(`${base}.json`)) die(`take ${rel(file)} has no ${path.basename(base)}.json; it is incomplete, so run voice.mjs again`);
   const meta = JSON.parse(fs.readFileSync(`${base}.json`, 'utf8'));
+  const want = spoken(x.say ?? x.text, narration.say ?? {});
+  if (meta.text !== want) die(`take ${name} was made from "${meta.text}" but the narration now says "${want}"; give the sentence a new "take" name and run voice.mjs`);
+  engines.add(meta.engine ?? 'unknown');
   const x0 = decode(file);
   // Anchors use the written words, so map the spoken words (which may carry a spelling for
   // the voice) back onto the sentence as written.
@@ -70,9 +85,10 @@ function sentencePieces(sceneId, i, x) {
   for (const w of x.split) {
     const k = words.findIndex((y) => y.w === w);
     if (k < 0 || k === words.length - 1) die(`${name}: cannot split after "${w}"`);
-    const a = words[k].e + 0.03;
-    const b = words[k + 1].s;
-    const q = quietPoint(x0, a, Math.max(a + 0.03, b));
+    // Search only the gap between the two words: the cut must not land inside either.
+    const a = words[k].e;
+    const b = Math.max(a, words[k + 1].s);
+    const q = quietPoint(x0, a, b);
     // Keep about 0.1 s of the take's own pause on each side, like a one-sentence file's edges.
     ends.push(Math.min(q.t, words[k].e + 0.12));
     starts.push(Math.max(q.t, words[k + 1].s - 0.12));
@@ -88,7 +104,7 @@ function sentencePieces(sceneId, i, x) {
 
 // ---------------------------------------------------------------- place every scene
 ensureDir(OUT);
-const timing = {version: path.basename(OUT), fps: FPS, placeholder, edge_silence_subtracted: EDGE, order: [], scenes: {}};
+const timing = {version: path.basename(FINAL), fps: FPS, placeholder, edge_silence_subtracted: EDGE, order: [], scenes: {}};
 const sceneAudio = {};
 let offset = 0;
 const report = [];
@@ -126,6 +142,7 @@ for (const s of narration.scenes) {
   report.push({scene: s.id, length: length.toFixed(2), speech: speech.toFixed(2), words: words.length, hold_after_voice: (length - (segments.at(-1)?.e ?? 0)).toFixed(2)});
   offset += length;
 }
+timing.voice_engines = placeholder ? [] : [...engines].sort();
 fs.writeFileSync(path.join(OUT, 'timing.json'), JSON.stringify(timing, null, 1));
 
 // ---------------------------------------------------------------- voice stems
@@ -178,7 +195,10 @@ for (const id of timing.order) {
   }
 }
 
-fs.writeFileSync(path.join(OUT, 'build.json'), JSON.stringify({narration: path.resolve(args.narration), voice_dir: VOICE, take, placeholder, wpm: placeholder ? wpm : undefined, music: args.music ?? (args.pad ? 'synthesised pad' : 'none'), total_seconds: +total.toFixed(2), built_at: new Date().toISOString()}, null, 1));
+fs.writeFileSync(path.join(OUT, 'build.json'), JSON.stringify({narration: path.resolve(args.narration), voice_dir: VOICE, take, placeholder, voice_engines: timing.voice_engines, wpm: placeholder ? wpm : undefined, music: args.music ?? (args.pad ? 'synthesised pad' : 'none'), total_seconds: +total.toFixed(2), built_at: new Date().toISOString()}, null, 1));
 
+if (fs.existsSync(FINAL)) die(`${rel(FINAL)} appeared while building; this build is discarded`);
+fs.renameSync(OUT, FINAL);
+complete = true;
 console.table(report);
-console.log(`total ${total.toFixed(2)} s, ${timing.order.length} scenes -> ${rel(OUT)}`);
+console.log(`total ${total.toFixed(2)} s, ${timing.order.length} scenes -> ${rel(FINAL)}${placeholder ? ' (placeholder timing: re-time after the voice is made)' : ''}`);
