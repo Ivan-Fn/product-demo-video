@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: one-sentence-change
+expected_outcome: |
+  Needs macOS (the say engine). A v1 build and render from takes t1, then a new narration version where only that sentence changes and carries a new take name, a voice
+  run that sends only that sentence (dry run first), a new audio build folder and a new render
+  folder. Nothing in the v1 folders is changed or deleted.

@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+# render and QA output inside the starter
+skills/product-demo-video/starter/out/
+skills/product-demo-video/starter/.bundles/
+skills/product-demo-video/starter/public/audio/
+# skill-creator eval runs
+*-workspace/
+skills/product-demo-video/evals/results/

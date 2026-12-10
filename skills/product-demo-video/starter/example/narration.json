@@ -1,0 +1,70 @@
+{
+  "title": "Reachline: one role change, seen two ways",
+  "voice": {
+    "voice_id": "SET-YOUR-VOICE-ID",
+    "model": "eleven_v4",
+    "format": "mp3_44100_192",
+    "seed": 365,
+    "settings": {
+      "stability": 0.75,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "use_speaker_boost": true
+    }
+  },
+  "say": {
+    "Reachline": "Reach-line"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "lead": 0.2,
+      "tail": 0.4,
+      "sentences": [
+        "Alder and Wren runs an AI agent, Refund Desk.",
+        "Staff ask it about orders in chat."
+      ],
+      "pauses": [
+        0.5
+      ]
+    },
+    {
+      "id": "s02",
+      "lead": 0.3,
+      "tail": 0.8,
+      "sentences": [
+        "An admin gives the agent's login one more role: Payments Approver."
+      ]
+    },
+    {
+      "id": "s03",
+      "lead": 0.3,
+      "tail": 1.2,
+      "sentences": [
+        "Reachline shows what that role reaches.",
+        "Everyone who messages Refund Desk can now approve payments."
+      ],
+      "pauses": [
+        0.6
+      ]
+    },
+    {
+      "id": "s04",
+      "lead": 0.3,
+      "tail": 1.2,
+      "sentences": [
+        "The console saw a role change.",
+        "Reachline shows who gained it."
+      ],
+      "pauses": [
+        0.8
+      ]
+    },
+    {
+      "id": "s05",
+      "lead": 0,
+      "tail": 2.4,
+      "sentences": []
+    }
+  ]
+}

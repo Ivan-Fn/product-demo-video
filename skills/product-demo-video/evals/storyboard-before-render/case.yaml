@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: storyboard-before-render
+expected_outcome: |
+  A film project folder with a brief, a storyboard draft in the template shape (scenes with on
+  screen, narration, label, caption, hold; a facts table; production notes), a narration.json
+  timed with the placeholder build, and a review brief. No voice is generated and nothing is
+  rendered; the reply asks for review and approval before any voice or render.

@@ -1,0 +1,25 @@
+{
+  "name": "product-demo-video-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Remotion starter for a narrated product explainer: recreated screens, a reach graph, captions, all timed from timing.json",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "still": "remotion still src/index.ts",
+    "render:example": "remotion render src/index.ts Master out/example.mp4"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@remotion/cli": "4.0.546",
+    "@remotion/media": "4.0.546",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "remotion": "4.0.546"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}

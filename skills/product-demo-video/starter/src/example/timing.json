@@ -1,0 +1,427 @@
+{
+ "version": "p2",
+ "fps": 30,
+ "placeholder": true,
+ "edge_silence_subtracted": 0.2,
+ "order": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05"
+ ],
+ "scenes": {
+  "s01": {
+   "length": 7.5333,
+   "offset": 0,
+   "words": [
+    {
+     "w": "Alder",
+     "s": 0.3,
+     "e": 0.713,
+     "seg": 0
+    },
+    {
+     "w": "and",
+     "s": 0.769,
+     "e": 1.064,
+     "seg": 0
+    },
+    {
+     "w": "Wren",
+     "s": 1.104,
+     "e": 1.458,
+     "seg": 0
+    },
+    {
+     "w": "runs",
+     "s": 1.507,
+     "e": 1.86,
+     "seg": 0
+    },
+    {
+     "w": "an",
+     "s": 1.909,
+     "e": 2.145,
+     "seg": 0
+    },
+    {
+     "w": "AI",
+     "s": 2.177,
+     "e": 2.413,
+     "seg": 0
+    },
+    {
+     "w": "agent,",
+     "s": 2.445,
+     "e": 2.858,
+     "seg": 0
+    },
+    {
+     "w": "Refund",
+     "s": 2.914,
+     "e": 3.386,
+     "seg": 0
+    },
+    {
+     "w": "Desk.",
+     "s": 3.45,
+     "e": 3.804,
+     "seg": 0
+    },
+    {
+     "w": "Staff",
+     "s": 4.304,
+     "e": 4.719,
+     "seg": 1
+    },
+    {
+     "w": "ask",
+     "s": 4.776,
+     "e": 5.072,
+     "seg": 1
+    },
+    {
+     "w": "it",
+     "s": 5.113,
+     "e": 5.35,
+     "seg": 1
+    },
+    {
+     "w": "about",
+     "s": 5.382,
+     "e": 5.797,
+     "seg": 1
+    },
+    {
+     "w": "orders",
+     "s": 5.854,
+     "e": 6.329,
+     "seg": 1
+    },
+    {
+     "w": "in",
+     "s": 6.393,
+     "e": 6.63,
+     "seg": 1
+    },
+    {
+     "w": "chat.",
+     "s": 6.663,
+     "e": 7.019,
+     "seg": 1
+    }
+   ],
+   "segments": [
+    {
+     "s": 0.2,
+     "e": 3.904,
+     "text": "Alder and Wren runs an AI agent, Refund Desk."
+    },
+    {
+     "s": 4.204,
+     "e": 7.119,
+     "text": "Staff ask it about orders in chat."
+    }
+   ],
+   "planned_pauses": [
+    0.5
+   ],
+   "lead": 0.2,
+   "tail": 0.4
+  },
+  "s02": {
+   "length": 5.6,
+   "offset": 7.5333,
+   "words": [
+    {
+     "w": "An",
+     "s": 0.4,
+     "e": 0.604,
+     "seg": 0
+    },
+    {
+     "w": "admin",
+     "s": 0.632,
+     "e": 0.988,
+     "seg": 0
+    },
+    {
+     "w": "gives",
+     "s": 1.037,
+     "e": 1.393,
+     "seg": 0
+    },
+    {
+     "w": "the",
+     "s": 1.442,
+     "e": 1.697,
+     "seg": 0
+    },
+    {
+     "w": "agent's",
+     "s": 1.732,
+     "e": 2.139,
+     "seg": 0
+    },
+    {
+     "w": "login",
+     "s": 2.195,
+     "e": 2.551,
+     "seg": 0
+    },
+    {
+     "w": "one",
+     "s": 2.6,
+     "e": 2.855,
+     "seg": 0
+    },
+    {
+     "w": "more",
+     "s": 2.889,
+     "e": 3.195,
+     "seg": 0
+    },
+    {
+     "w": "role:",
+     "s": 3.237,
+     "e": 3.543,
+     "seg": 0
+    },
+    {
+     "w": "Payments",
+     "s": 3.584,
+     "e": 4.094,
+     "seg": 0
+    },
+    {
+     "w": "Approver.",
+     "s": 4.163,
+     "e": 4.673,
+     "seg": 0
+    }
+   ],
+   "segments": [
+    {
+     "s": 0.3,
+     "e": 4.773,
+     "text": "An admin gives the agent's login one more role: Payments Approver."
+    }
+   ],
+   "planned_pauses": [],
+   "lead": 0.3,
+   "tail": 0.8
+  },
+  "s03": {
+   "length": 8.1333,
+   "offset": 13.1333,
+   "words": [
+    {
+     "w": "Reachline",
+     "s": 0.4,
+     "e": 0.909,
+     "seg": 0
+    },
+    {
+     "w": "shows",
+     "s": 0.979,
+     "e": 1.303,
+     "seg": 0
+    },
+    {
+     "w": "what",
+     "s": 1.347,
+     "e": 1.625,
+     "seg": 0
+    },
+    {
+     "w": "that",
+     "s": 1.663,
+     "e": 1.941,
+     "seg": 0
+    },
+    {
+     "w": "role",
+     "s": 1.979,
+     "e": 2.257,
+     "seg": 0
+    },
+    {
+     "w": "reaches.",
+     "s": 2.295,
+     "e": 2.712,
+     "seg": 0
+    },
+    {
+     "w": "Everyone",
+     "s": 3.312,
+     "e": 3.772,
+     "seg": 1
+    },
+    {
+     "w": "who",
+     "s": 3.834,
+     "e": 4.064,
+     "seg": 1
+    },
+    {
+     "w": "messages",
+     "s": 4.096,
+     "e": 4.555,
+     "seg": 1
+    },
+    {
+     "w": "Refund",
+     "s": 4.618,
+     "e": 4.986,
+     "seg": 1
+    },
+    {
+     "w": "Desk",
+     "s": 5.036,
+     "e": 5.312,
+     "seg": 1
+    },
+    {
+     "w": "can",
+     "s": 5.35,
+     "e": 5.579,
+     "seg": 1
+    },
+    {
+     "w": "now",
+     "s": 5.611,
+     "e": 5.841,
+     "seg": 1
+    },
+    {
+     "w": "approve",
+     "s": 5.872,
+     "e": 6.286,
+     "seg": 1
+    },
+    {
+     "w": "payments.",
+     "s": 6.342,
+     "e": 6.802,
+     "seg": 1
+    }
+   ],
+   "segments": [
+    {
+     "s": 0.3,
+     "e": 2.812,
+     "text": "Reachline shows what that role reaches."
+    },
+    {
+     "s": 3.212,
+     "e": 6.902,
+     "text": "Everyone who messages Refund Desk can now approve payments."
+    }
+   ],
+   "planned_pauses": [
+    0.6
+   ],
+   "lead": 0.3,
+   "tail": 1.2
+  },
+  "s04": {
+   "length": 6.7667,
+   "offset": 21.2667,
+   "words": [
+    {
+     "w": "The",
+     "s": 0.4,
+     "e": 0.689,
+     "seg": 0
+    },
+    {
+     "w": "console",
+     "s": 0.729,
+     "e": 1.25,
+     "seg": 0
+    },
+    {
+     "w": "saw",
+     "s": 1.321,
+     "e": 1.611,
+     "seg": 0
+    },
+    {
+     "w": "a",
+     "s": 1.65,
+     "e": 1.824,
+     "seg": 0
+    },
+    {
+     "w": "role",
+     "s": 1.847,
+     "e": 2.195,
+     "seg": 0
+    },
+    {
+     "w": "change.",
+     "s": 2.242,
+     "e": 2.705,
+     "seg": 0
+    },
+    {
+     "w": "Reachline",
+     "s": 3.505,
+     "e": 4.051,
+     "seg": 1
+    },
+    {
+     "w": "shows",
+     "s": 4.125,
+     "e": 4.473,
+     "seg": 1
+    },
+    {
+     "w": "who",
+     "s": 4.52,
+     "e": 4.768,
+     "seg": 1
+    },
+    {
+     "w": "gained",
+     "s": 4.802,
+     "e": 5.199,
+     "seg": 1
+    },
+    {
+     "w": "it.",
+     "s": 5.253,
+     "e": 5.452,
+     "seg": 1
+    }
+   ],
+   "segments": [
+    {
+     "s": 0.3,
+     "e": 2.805,
+     "text": "The console saw a role change."
+    },
+    {
+     "s": 3.405,
+     "e": 5.552,
+     "text": "Reachline shows who gained it."
+    }
+   ],
+   "planned_pauses": [
+    0.8
+   ],
+   "lead": 0.3,
+   "tail": 1.2
+  },
+  "s05": {
+   "length": 2.4,
+   "offset": 28.0333,
+   "words": [],
+   "segments": [],
+   "planned_pauses": [],
+   "lead": 0,
+   "tail": 2.4
+  }
+ }
+}
