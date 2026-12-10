@@ -127,8 +127,12 @@ export const EntityGraph = ({
     const p = tw(t, k.at, k.dur ?? 1.2, 0, 1, E.inOut);
     cam = {scale: mix(cam.scale, k.scale, p), cx: mix(cam.cx, k.cx, p), cy: mix(cam.cy, k.cy, p)};
   }
-  const tx = width / 2 - cam.cx * cam.scale;
-  const ty = height / 2 - cam.cy * cam.scale;
+  // Keep the zoomed graph covering the frame: a centre near an edge would otherwise pull empty
+  // space in. Zooming in still crops the far columns, so zoom toward what the narration names
+  // and check the scene's stills.
+  const clampT = (v: number, size: number) => (cam.scale >= 1 ? Math.min(0, Math.max(size - size * cam.scale, v)) : (size - size * cam.scale) / 2);
+  const tx = clampT(width / 2 - cam.cx * cam.scale, width);
+  const ty = clampT(height / 2 - cam.cy * cam.scale, height);
 
   return (
     <div className="abs" style={{left: 0, top: 0, width, height, overflow: 'hidden'}}>

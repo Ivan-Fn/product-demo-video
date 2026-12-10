@@ -19,7 +19,7 @@ export type VerdictSide = {
  * Two answers."). Quote a vendor's verdict exactly as recorded, and put a footnote such as
  * "Recorded runs" when the sides come from real runs.
  */
-export const VerdictCard = ({t, on, heading, left, right, footnote, x = 160, y = 190, w = 1600, h = 580}: {t: number; on: number; heading: string; left: VerdictSide; right: VerdictSide; footnote?: string; x?: number; y?: number; w?: number; h?: number}) => {
+export const VerdictCard = ({t, on, heading, left, right, footnote, x = 100, y = 130, w = 1720, h = 790}: {t: number; on: number; heading: string; left: VerdictSide; right: VerdictSide; footnote?: string; x?: number; y?: number; w?: number; h?: number}) => {
   const p = sp(t, on, SMOOTH);
   const side = (s: VerdictSide, sx: number) => {
     const a = sp(t, s.at, SMOOTH);
@@ -27,9 +27,9 @@ export const VerdictCard = ({t, on, heading, left, right, footnote, x = 160, y =
     const fg = s.tone === 'good' ? color.good : s.tone === 'bad' ? color.bad : color.inkSoft;
     return (
       <div className="abs" style={{left: sx, top: 150, width: (w - 120) / 2, height: h - 150 - (footnote ? 90 : 50), borderRadius: 20, background: bg, opacity: clamp01(a * 1.5), transform: `translateY(${20 * (1 - Math.min(1, a))}px)`, padding: '36px 40px'}}>
-        <div className="nw" style={{fontSize: MIN_TEXT + 2, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: color.inkFaint}}>{s.label}</div>
-        <div style={{fontSize: HEADING + 8, fontWeight: 800, color: fg, marginTop: 18, lineHeight: 1.15}}>{s.verdict}</div>
-        <div style={{fontSize: BODY + 2, lineHeight: 1.45, marginTop: 24, color: color.ink}}>{s.detail}</div>
+        <div className="nw" style={{fontSize: MIN_TEXT + 6, fontWeight: 700, letterSpacing: '.05em', textTransform: 'uppercase', color: color.inkFaint}}>{s.label}</div>
+        <div style={{fontSize: HEADING + 18, fontWeight: 800, color: fg, marginTop: 22, lineHeight: 1.15}}>{s.verdict}</div>
+        <div style={{fontSize: BODY + 10, lineHeight: 1.45, marginTop: 30, color: color.ink}}>{s.detail}</div>
       </div>
     );
   };

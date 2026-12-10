@@ -1,5 +1,5 @@
 {
-  "title": "Reachline: one role change, seen two ways",
+  "title": "Tarnwell: one role change, seen two ways",
   "voice": {
     "voice_id": "SET-YOUR-VOICE-ID",
     "model": "eleven_v4",
@@ -13,7 +13,7 @@
     }
   },
   "say": {
-    "Reachline": "Reach-line"
+    "Tarnwell": "Tarn-well"
   },
   "scenes": [
     {
@@ -39,9 +39,9 @@
     {
       "id": "s03",
       "lead": 0.3,
-      "tail": 1.2,
+      "tail": 4.0,
       "sentences": [
-        "Reachline shows what that role reaches.",
+        "Tarnwell shows what that role reaches.",
         "Everyone who messages Refund Desk can now approve payments."
       ],
       "pauses": [
@@ -54,7 +54,7 @@
       "tail": 1.2,
       "sentences": [
         "The console saw a role change.",
-        "Reachline shows who gained it."
+        "Tarnwell shows who gained it."
       ],
       "pauses": [
         0.8

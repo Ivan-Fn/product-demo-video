@@ -7,7 +7,7 @@ import {EndCard, VerdictCard} from '../components/Cards';
 import {useScene} from '../timing';
 
 // The example film: a fictional retailer, Alder & Wren, its AI agent Refund Desk, and a
-// fictional product, Reachline, that maps what agents can reach. Five scenes, about 30 s:
+// fictional product, Tarnwell, that maps what agents can reach. Five scenes, about 30 s:
 // the agent in chat, one role change in a vendor console, the blast radius in the product's
 // graph, the before-and-after verdict, the end card. Narration is in ../../example/narration.json.
 //
@@ -15,7 +15,9 @@ import {useScene} from '../timing';
 // - Every time is an anchor on a narrated word (`T.w('role')`) or a fixed lead under 0.2 s.
 // - The first element of every scene is on screen by 0.2 s; scenes 2 and 4 whip in from the
 //   previous scene's last frame, so no cut shows an empty stage.
-// - The product's graph scene holds well over 4 s.
+// - Vendor screens (the chat, the console) fill the band between the section tag and the
+//   caption, with text as large as the product's page.
+// - The product's graph scene holds 4 s after its narration ends.
 
 // ------------------------------------------------------------------ scene 1: the agent in chat
 const Chat = ({t}: {t: number}) => {
@@ -25,12 +27,13 @@ const Chat = ({t}: {t: number}) => {
     <div className="stage">
       <ChatWindow
         t={t}
-        x={260}
-        y={190}
-        w={1400}
-        h={560}
+        x={100}
+        y={130}
+        w={1720}
+        h={790}
         p={p}
         channel="store-help"
+        size={34}
         messages={[
           {at: 0.35, who: 'Refund Desk', initials: 'RD', tint: '', bot: true, text: 'I can look up orders, returns and refunds. Ask me in this channel.'},
           {at: T.w('Staff') - 0.2, who: 'Maya Lin', initials: 'ML', tint: '#2f7d6d', text: <><Mention>Refund Desk</Mention> where is order 4417?</>, badge: 'Store staff', badgeAt: T.w('Staff') + 0.3},
@@ -48,16 +51,16 @@ const Console = ({t}: {t: number}) => {
   const p = sp(t, 0.0, SMOOTH);
   return (
     <div className="stage">
-      <ConsoleCard x={150} y={190} w={1620} h={540} p={p} console="Cloud admin console" section="Role assignments · refund-desk-login">
+      <ConsoleCard x={100} y={130} w={1720} h={790} p={p} console="Cloud admin console" section="Role assignments · refund-desk-login">
         <Table
           t={t}
-          size={34}
+          size={40}
           cols={['Principal', 'Role', 'Assigned by']}
-          widths={[480, 540, 520]}
+          widths={[500, 580, 540]}
           rows={[
             {cells: ['refund-desk-login', 'Order Reader', 'Setup']},
             {cells: ['refund-desk-login', 'Returns Viewer', 'Setup']},
-            {at: T.w('role') - 0.1, liftAt: T.w('Payments'), tone: 'bad', cells: ['refund-desk-login', <Chip key="c" t={t} on={T.w('Payments')} size={30}>+ Payments Approver</Chip>, 'Jordan Reyes, admin']},
+            {at: T.w('role') - 0.1, liftAt: T.w('Payments'), tone: 'bad', cells: ['refund-desk-login', <Chip key="c" t={t} on={T.w('Payments')} size={36}>+ Payments Approver</Chip>, 'Jordan Reyes, admin']},
           ]}
         />
       </ConsoleCard>
@@ -86,14 +89,15 @@ const Reach = ({t}: {t: number}) => {
   const people = ['p0', 'p1', 'p2'];
   return (
     <div className="stage">
-      <ProductPage x={80} y={80} w={1760} h={860} p={p} drift={drift} product="Reachline" crumb="Agents / Refund Desk / Reach" nav={[{label: 'Overview'}, {label: 'Agents', active: true}, {label: 'Changes'}, {label: 'Findings'}]}>
+      <ProductPage x={80} y={80} w={1760} h={860} p={p} drift={drift} product="Tarnwell" crumb="Agents / Refund Desk / Reach" nav={[{label: 'Overview'}, {label: 'Agents', active: true}, {label: 'Changes'}, {label: 'Findings'}]}>
         <div className="abs nw" style={{left: 40, top: 28, fontSize: 34, fontWeight: 700}}>What Refund Desk can reach</div>
         <div className="abs" style={{left: 15, top: 70}}>
           <EntityGraph
             t={t}
             width={1480}
             height={700}
-            colW={250}
+            colW={240}
+            colX={[100, 360, 620, 880, 1140]}
             rowH={150}
             nodeH={100}
             top={50}
@@ -101,7 +105,7 @@ const Reach = ({t}: {t: number}) => {
             edges={[['p0', 'agent'], ['p1', 'agent'], ['p2', 'agent'], ['agent', 'login'], ['login', 'rOrders'], ['login', 'rPay'], ['rOrders', 'orders'], ['rPay', 'pay']]}
             litPaths={[['agent', 'login', 'rPay', 'pay']]}
             pulses={people.map((id, i) => ({at: T.w('Everyone') + i * 0.35, path: [id, 'agent', 'login', 'rPay', 'pay']}))}
-            camera={[{at: T.voiceEnd - 0.2, dur: 1.2, scale: 1.16, cx: 900, cy: 400}]}
+            camera={[{at: T.voiceEnd - 0.2, dur: 1.2, scale: 1.12, cx: 740, cy: 360}]}
           />
         </div>
       </ProductPage>
@@ -120,7 +124,7 @@ const Verdict = ({t}: {t: number}) => {
         on={0.0}
         heading="Same change. Two answers."
         left={{label: 'Cloud admin console', verdict: 'Role assigned', detail: 'Jordan Reyes gave refund-desk-login the role Payments Approver.', tone: 'neutral', at: Math.min(0.15, T.w('console'))}}
-        right={{label: 'Reachline', verdict: 'Anyone in store chat can approve payments', detail: 'Three people reach Card payments through Refund Desk.', tone: 'bad', at: T.w('Reachline')}}
+        right={{label: 'Tarnwell', verdict: 'Anyone in store chat can approve payments', detail: 'Three people reach Card payments through Refund Desk.', tone: 'bad', at: T.w('Tarnwell')}}
       />
     </div>
   );
@@ -128,7 +132,7 @@ const Verdict = ({t}: {t: number}) => {
 
 // ------------------------------------------------------------------ scene 5: end card (no narration)
 const End = ({t}: {t: number}) => (
-  <EndCard t={t} on={0} product="Reachline" tagline="See what your AI agents can reach." lines={['People, agents, logins and data in one graph', 'Every change checked on every scan']} footnote="Companies, people and data shown are fictitious." />
+  <EndCard t={t} on={0} product="Tarnwell" tagline="See what your AI agents can reach." lines={['People, agents, logins and data in one graph', 'Every change checked on every scan']} footnote="Companies, people and data shown are fictitious." />
 );
 
 export const EXAMPLE_SCENES: Record<string, SceneDef> = {

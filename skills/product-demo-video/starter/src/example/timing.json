@@ -1,5 +1,5 @@
 {
- "version": "p2",
+ "version": "p1",
  "fps": 30,
  "placeholder": true,
  "edge_silence_subtracted": 0.2,
@@ -213,109 +213,109 @@
    "tail": 0.8
   },
   "s03": {
-   "length": 8.1333,
+   "length": 10.9,
    "offset": 13.1333,
    "words": [
     {
-     "w": "Reachline",
+     "w": "Tarnwell",
      "s": 0.4,
-     "e": 0.909,
+     "e": 0.874,
      "seg": 0
     },
     {
      "w": "shows",
-     "s": 0.979,
-     "e": 1.303,
+     "s": 0.938,
+     "e": 1.27,
      "seg": 0
     },
     {
      "w": "what",
-     "s": 1.347,
-     "e": 1.625,
+     "s": 1.315,
+     "e": 1.599,
      "seg": 0
     },
     {
      "w": "that",
-     "s": 1.663,
-     "e": 1.941,
+     "s": 1.638,
+     "e": 1.922,
      "seg": 0
     },
     {
      "w": "role",
-     "s": 1.979,
-     "e": 2.257,
+     "s": 1.961,
+     "e": 2.245,
      "seg": 0
     },
     {
      "w": "reaches.",
-     "s": 2.295,
-     "e": 2.712,
+     "s": 2.284,
+     "e": 2.71,
      "seg": 0
     },
     {
      "w": "Everyone",
-     "s": 3.312,
-     "e": 3.772,
+     "s": 3.31,
+     "e": 3.77,
      "seg": 1
     },
     {
      "w": "who",
-     "s": 3.834,
-     "e": 4.064,
+     "s": 3.832,
+     "e": 4.062,
      "seg": 1
     },
     {
      "w": "messages",
-     "s": 4.096,
-     "e": 4.555,
+     "s": 4.094,
+     "e": 4.553,
      "seg": 1
     },
     {
      "w": "Refund",
-     "s": 4.618,
-     "e": 4.986,
+     "s": 4.616,
+     "e": 4.984,
      "seg": 1
     },
     {
      "w": "Desk",
-     "s": 5.036,
-     "e": 5.312,
+     "s": 5.034,
+     "e": 5.31,
      "seg": 1
     },
     {
      "w": "can",
-     "s": 5.35,
-     "e": 5.579,
+     "s": 5.348,
+     "e": 5.577,
      "seg": 1
     },
     {
      "w": "now",
-     "s": 5.611,
-     "e": 5.841,
+     "s": 5.609,
+     "e": 5.839,
      "seg": 1
     },
     {
      "w": "approve",
-     "s": 5.872,
-     "e": 6.286,
+     "s": 5.87,
+     "e": 6.284,
      "seg": 1
     },
     {
      "w": "payments.",
-     "s": 6.342,
-     "e": 6.802,
+     "s": 6.34,
+     "e": 6.8,
      "seg": 1
     }
    ],
    "segments": [
     {
      "s": 0.3,
-     "e": 2.812,
-     "text": "Reachline shows what that role reaches."
+     "e": 2.81,
+     "text": "Tarnwell shows what that role reaches."
     },
     {
-     "s": 3.212,
-     "e": 6.902,
+     "s": 3.21,
+     "e": 6.9,
      "text": "Everyone who messages Refund Desk can now approve payments."
     }
    ],
@@ -323,11 +323,11 @@
     0.6
    ],
    "lead": 0.3,
-   "tail": 1.2
+   "tail": 4
   },
   "s04": {
    "length": 6.7667,
-   "offset": 21.2667,
+   "offset": 24.0333,
    "words": [
     {
      "w": "The",
@@ -366,33 +366,33 @@
      "seg": 0
     },
     {
-     "w": "Reachline",
+     "w": "Tarnwell",
      "s": 3.505,
-     "e": 4.051,
+     "e": 4.016,
      "seg": 1
     },
     {
      "w": "shows",
-     "s": 4.125,
-     "e": 4.473,
+     "s": 4.085,
+     "e": 4.443,
      "seg": 1
     },
     {
      "w": "who",
-     "s": 4.52,
-     "e": 4.768,
+     "s": 4.492,
+     "e": 4.747,
      "seg": 1
     },
     {
      "w": "gained",
-     "s": 4.802,
-     "e": 5.199,
+     "s": 4.782,
+     "e": 5.191,
      "seg": 1
     },
     {
      "w": "it.",
-     "s": 5.253,
-     "e": 5.452,
+     "s": 5.246,
+     "e": 5.451,
      "seg": 1
     }
    ],
@@ -404,8 +404,8 @@
     },
     {
      "s": 3.405,
-     "e": 5.552,
-     "text": "Reachline shows who gained it."
+     "e": 5.551,
+     "text": "Tarnwell shows who gained it."
     }
    ],
    "planned_pauses": [
@@ -416,12 +416,13 @@
   },
   "s05": {
    "length": 2.4,
-   "offset": 28.0333,
+   "offset": 30.8,
    "words": [],
    "segments": [],
    "planned_pauses": [],
    "lead": 0,
    "tail": 2.4
   }
- }
+ },
+ "voice_engines": []
 }

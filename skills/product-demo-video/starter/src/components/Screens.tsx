@@ -111,34 +111,41 @@ export type ChatMessage = {
   badgeAt?: number;
 };
 
-/** A generic team chat window (channel header, avatars, an APP badge for the agent). Not a real chat product's styling. */
-export const ChatWindow = ({t, x, y, w, h, p = 1, channel, messages}: {t: number; x: number; y: number; w: number; h: number; p?: number; channel: string; messages: ChatMessage[]}) => (
+/**
+ * A generic team chat window (channel header, avatars, an APP badge for the agent). Not a real
+ * chat product's styling. `size` is the message text size; everything else scales with it, so a
+ * window that fills the frame also has text as large as the product's screens.
+ */
+export const ChatWindow = ({t, x, y, w, h, p = 1, channel, messages, size = BODY + 2}: {t: number; x: number; y: number; w: number; h: number; p?: number; channel: string; messages: ChatMessage[]; size?: number}) => {
+  const k = size / (BODY + 2);
+  return (
   <Card x={x} y={y} w={w} h={h} p={p} style={{overflow: 'hidden', zIndex: 20}}>
     <div className="abs" style={{left: 0, top: 0, right: 0, height: 74, background: '#2d2a4a'}} />
     <div className="abs nw" style={{left: 32, top: 19, fontSize: MIN_TEXT + 6, fontWeight: 700, color: '#fff'}}>Team chat</div>
     <div className="abs nw" style={{left: 220, top: 22, fontSize: MIN_TEXT + 3, color: 'rgba(255,255,255,.8)'}}># {channel}</div>
-    <div className="abs" style={{left: 40, right: 40, top: 110, display: 'flex', flexDirection: 'column', gap: 34}}>
+    <div className="abs" style={{left: 40, right: 40, top: 110, display: 'flex', flexDirection: 'column', gap: 34 * k}}>
       {messages.map((m, i) => {
         const a = tw(t, m.at, 0.4, 0, 1, E.out);
         if (a <= 0.001) return null;
         const bp = m.badge ? sp(t, m.badgeAt ?? m.at, POP) : 0;
         return (
           <div key={i} style={{display: 'flex', gap: 22, opacity: a, transform: `translateY(${12 * (1 - a)}px)`}}>
-            <div style={{width: 66, height: 66, borderRadius: 14, background: m.bot ? color.productSoft : m.tint, color: m.bot ? color.product : '#fff', fontWeight: 700, fontSize: MIN_TEXT + 2, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>{m.initials}</div>
+            <div style={{width: 66 * k, height: 66 * k, borderRadius: 14, background: m.bot ? color.productSoft : m.tint, color: m.bot ? color.product : '#fff', fontWeight: 700, fontSize: (MIN_TEXT + 2) * k, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>{m.initials}</div>
             <div>
               <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-                <span className="nw" style={{fontSize: BODY, fontWeight: 700}}>{m.who}</span>
-                {m.bot ? <span className="nw" style={{fontSize: MIN_TEXT - 4, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#eceef2', color: color.inkSoft}}>APP</span> : null}
-                {m.badge ? <span className="nw" style={{fontSize: MIN_TEXT, fontWeight: 700, padding: '4px 12px', borderRadius: 10, background: color.badSoft, color: '#8f2416', opacity: clamp01(bp * 1.5), display: 'inline-block', transform: `scale(${0.85 + 0.15 * Math.min(1, bp)})`}}>{m.badge}</span> : null}
+                <span className="nw" style={{fontSize: BODY * k, fontWeight: 700}}>{m.who}</span>
+                {m.bot ? <span className="nw" style={{fontSize: (MIN_TEXT - 4) * k, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#eceef2', color: color.inkSoft}}>APP</span> : null}
+                {m.badge ? <span className="nw" style={{fontSize: MIN_TEXT * k, fontWeight: 700, padding: '4px 12px', borderRadius: 10, background: color.badSoft, color: '#8f2416', opacity: clamp01(bp * 1.5), display: 'inline-block', transform: `scale(${0.85 + 0.15 * Math.min(1, bp)})`}}>{m.badge}</span> : null}
               </div>
-              <div style={{fontSize: BODY + 2, lineHeight: 1.45, marginTop: 6}}>{m.text}</div>
+              <div style={{fontSize: size, lineHeight: 1.45, marginTop: 6}}>{m.text}</div>
             </div>
           </div>
         );
       })}
     </div>
   </Card>
-);
+  );
+};
 
 /** An @mention, styled for the chat window. */
 export const Mention = ({children}: {children: ReactNode}) => (
