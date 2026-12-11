@@ -17,6 +17,12 @@
 //    more. A screen that sits still while the voice talks reads as a slide: add a beat on a word
 //    (a mark, a ring, a row). Never fix it with a continuous zoom: text shimmers. Warn only,
 //    unless --freeze-fail is given.
+// 2d. Last reveal (with --timing): WARN when a scene's picture last changes less than
+//    --settle (2.0) s before the scene ends. A verdict, a final node or a takeaway shown 1 s
+//    before the cut cannot be read. Each sampled frame is compared with the scene's final
+//    frame; the scene has settled from the last frame where more than --change (8) of the
+//    192x108 pixels differ by over 32 grey levels. A small reveal such as a status pill counts;
+//    background drift and compression noise do not.
 // 2c. Silence between scenes (with --timing, voiced builds): FAIL when the gap from one scene's
 //    last word to the next scene's first word is over --max-gap (2.0) s. The end card is exempt.
 // 3. Loudness: integrated loudness within 1 LU of --lufs (-16), true peak at or below -1 dBTP.
@@ -53,6 +59,8 @@ const DETAIL = Number(args.detail ?? 2.0);
 const FREEZE_WARN = Number(args['freeze-warn'] ?? 5);
 const FREEZE_FAIL = Number(args['freeze-fail'] ?? Infinity);
 const MAX_GAP = Number(args['max-gap'] ?? 2.0);
+const SETTLE = Number(args.settle ?? 2.0);
+const CHANGE = Number(args.change ?? 8);
 
 const results = [];
 const add = (check, status, detail) => {
@@ -141,6 +149,29 @@ if (n > 0) {
   else if (tooLong.length) add('frozen picture', 'FAIL', `picture still for ${FREEZE_FAIL} s or more at ${list(tooLong)}${still.length > tooLong.length ? `; ${FREEZE_WARN} s or more at ${list(still.filter((x) => !tooLong.includes(x)))}` : ''}`);
   else if (still.length) add('frozen picture', 'WARN', `picture still for ${FREEZE_WARN} s or more at ${list(still)}`);
   else add('frozen picture', 'PASS', `no still stretch of ${FREEZE_WARN} s or more`);
+}
+
+if (timing && n > 1) {
+  const differs = (f, g) => {
+    let count = 0;
+    const a = f * W * H;
+    const b = g * W * H;
+    for (let i = 0; i < W * H; i++) if (Math.abs(raw[b + i] - raw[a + i]) > 32) count++;
+    return count;
+  };
+  const short = [];
+  for (const id of timing.order.slice(0, -1)) {
+    const start = timing.scenes[id].offset;
+    const end = start + timing.scenes[id].length;
+    const f0 = Math.ceil((start + 0.7) * SAMPLE_FPS);
+    const fin = Math.min(n - 1, Math.floor(end * SAMPLE_FPS) - 2);
+    let last = f0;
+    for (let f = f0; f < fin; f++) if (differs(f, fin) > CHANGE) last = f + 1;
+    const settled = end - last / SAMPLE_FPS;
+    if (settled < SETTLE) short.push(`${id} (${settled.toFixed(1)} s)`);
+  }
+  if (short.length) add('last reveal', 'WARN', `the picture last changes less than ${SETTLE} s before the cut in: ${short.join(', ')}. Bring the last reveal in on an earlier word, or lengthen the tail`);
+  else add('last reveal', 'PASS', `every scene's final picture stays at least ${SETTLE} s before the cut`);
 }
 
 if (timing) {

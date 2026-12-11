@@ -154,6 +154,18 @@ test('render.mjs needs a topic name for its files', () => {
   assert.match(bad.stderr, /lowercase words joined by hyphens/);
 });
 
+test('qa.mjs warns when a scene reveals something too close to its cut', () => {
+  const d = tmpdir();
+  const video = path.join(d, 'late-reveal.mp4');
+  // A test pattern; a white box appears at 2.6 s, 0.4 s before scene s01 ends at 3.0 s.
+  const ff = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=640x360:rate=30:duration=4', '-vf', "drawbox=x=200:y=120:w=240:h=120:color=white:t=fill:enable='gte(t,2.6)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', video]);
+  assert.equal(ff.status, 0, ff.stderr?.toString());
+  const timing = path.join(d, 'timing.json');
+  fs.writeFileSync(timing, JSON.stringify({placeholder: true, order: ['s01', 's02'], scenes: {s01: {offset: 0, length: 3, words: []}, s02: {offset: 3, length: 1, words: []}}}));
+  const r = run('qa.mjs', [video, '--out', path.join(d, 'qa'), '--timing', timing]);
+  assert.match(r.stdout, /WARN last reveal: .*s01 \(0\.[3-5] s\)/);
+});
+
 test('qa.mjs fails an empty poster frame and a long silence between scenes', () => {
   const d = tmpdir();
   const video = path.join(d, 'blank-start.mp4');
