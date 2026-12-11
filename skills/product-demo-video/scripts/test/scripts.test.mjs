@@ -127,6 +127,14 @@ test('lint-text.mjs finds personal data in code-like literals and in spoken-only
   assert.match(r2.stdout, /s01 \(spoken\)/);
 });
 
+test('lint-text.mjs fails a note that the names shown are fictitious', () => {
+  const d = tmpdir();
+  fs.writeFileSync(path.join(d, 'scene.tsx'), 'export const A = () => <div>Companies, people and data shown are fictitious.</div>;\n');
+  const r = run('lint-text.mjs', [path.join(d, 'scene.tsx')]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /disclaimer/);
+});
+
 test('lint-text.mjs leaves class names alone', () => {
   const d = tmpdir();
   fs.writeFileSync(path.join(d, 'scene.tsx'), 'export const A = () => <div className="test stage">Order shipped.</div>;\nconst k = \'demo\';\n');
@@ -136,12 +144,60 @@ test('lint-text.mjs leaves class names alone', () => {
   assert.doesNotMatch(r.stdout, /"demo"/);
 });
 
+test('stills.mjs refuses a folder from an earlier round', () => {
+  const d = tmpdir();
+  const out = path.join(d, 'r1');
+  fs.mkdirSync(path.join(out, '.bundle'), {recursive: true});
+  const timing = path.join(d, 'timing.json');
+  fs.writeFileSync(timing, JSON.stringify({order: ['s01'], scenes: {s01: {length: 2, offset: 0}}}));
+  const r = run('stills.mjs', ['--project', d, '--timing', timing, '--out', out]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr + r.stdout, /earlier round/);
+});
+
 test('stills.mjs refuses an interval of zero', () => {
   const d = tmpdir();
   fs.writeFileSync(path.join(d, 'timing.json'), JSON.stringify({order: [], scenes: {}}));
   const r = run('stills.mjs', ['--project', d, '--timing', path.join(d, 'timing.json'), '--out', path.join(d, 'q'), '--every', '0']);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /--every must be a positive number/);
+});
+
+test('render.mjs needs a topic name for its files', () => {
+  const d = tmpdir();
+  const none = run('render.mjs', ['--project', d, '--audio', d, '--out', path.join(d, 'r')]);
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /--name <film-topic>/);
+  const bad = run('render.mjs', ['--project', d, '--audio', d, '--out', path.join(d, 'r'), '--name', 'Master Share']);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /lowercase words joined by hyphens/);
+});
+
+test('qa.mjs warns when a scene reveals something too close to its cut', () => {
+  const d = tmpdir();
+  const video = path.join(d, 'late-reveal.mp4');
+  // A test pattern; a white box appears at 2.6 s, 0.4 s before scene s01 ends at 3.0 s.
+  const ff = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=640x360:rate=30:duration=4', '-vf', "drawbox=x=200:y=120:w=240:h=120:color=white:t=fill:enable='gte(t,2.6)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', video]);
+  assert.equal(ff.status, 0, ff.stderr?.toString());
+  const timing = path.join(d, 'timing.json');
+  fs.writeFileSync(timing, JSON.stringify({placeholder: true, order: ['s01', 's02'], scenes: {s01: {offset: 0, length: 3, words: []}, s02: {offset: 3, length: 1, words: []}}}));
+  const r = run('qa.mjs', [video, '--out', path.join(d, 'qa'), '--timing', timing]);
+  assert.match(r.stdout, /WARN last reveal: .*s01 \(0\.[3-5] s\)/);
+});
+
+test('qa.mjs fails an empty poster frame and a long silence between scenes', () => {
+  const d = tmpdir();
+  const video = path.join(d, 'blank-start.mp4');
+  // 0.5 s of plain background, then a test pattern: frame 0 is empty, the rest has content.
+  const ff = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x8899ee:size=640x360:rate=30:duration=0.5', '-f', 'lavfi', '-i', 'testsrc=size=640x360:rate=30:duration=3.5', '-filter_complex', '[0:v][1:v]concat=n=2:v=1[v]', '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', video]);
+  assert.equal(ff.status, 0, ff.stderr?.toString());
+  const timing = path.join(d, 'timing.json');
+  const words = (s, e) => [{w: 'one', s, e, seg: 0}];
+  fs.writeFileSync(timing, JSON.stringify({placeholder: false, voice_engines: ['elevenlabs'], order: ['s01', 's02', 's03'], scenes: {s01: {offset: 0, length: 2, words: words(0.6, 0.9)}, s02: {offset: 2, length: 1.5, words: words(1.0, 1.2)}, s03: {offset: 3.5, length: 0.5, words: []}}}));
+  const r = run('qa.mjs', [video, '--out', path.join(d, 'qa'), '--timing', timing]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /FAIL poster frame/);
+  assert.match(r.stdout, /FAIL silence between scenes: .*s01 to s02: 2\.10 s/);
 });
 
 test('qa.mjs fails a film shorter than its timing, and a scene that is not in the file', () => {

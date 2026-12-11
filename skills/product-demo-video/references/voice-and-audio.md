@@ -42,7 +42,7 @@ What was measured with ElevenLabs' Eleven v4 model, and how `voice.mjs` and `ass
 
 1. **One request per sentence.** It is the only way to get a pause of any chosen length on v4. `voice.mjs` sends the sentences in order, each with the request ids of up to three previous sentences.
 2. **Join with planned silence minus 0.2 s.** A join planned at 0.8 s measured 1.01 s without the correction, because of the two 0.1 s edges. `assemble-audio.mjs` subtracts 0.2 s.
-3. **Pause lengths that worked:** about 0.35 s inside a thought, 0.6 to 0.7 s before a new screen, 1.0 s before a verdict or a card the viewer must read, and longer where the product's screen needs its hold. Between scenes about 0.6 s in total (tail plus the next lead).
+3. **Pause lengths:** about 0.5 s between sentences and about 1.0 s at a scene change (tail plus the next lead, plus the takes' own 0.2 s). No silence between two spoken lines longer than 1.5 s, across scene cuts included: a reviewer who cut a film for a video site trimmed every longer pause by hand. A screen that needs reading time gets it from a reveal on an earlier word, never from silence. Only the opening title (up to 1.5 s before the first word) and the end card hold longer. `qa.mjs` fails a gap between scenes over 1.5 s.
 4. **Never cut inside a word.** Splits go at the quietest point between two words, keeping about 0.1 s of the take's own pause on each side. Every piece gets a 12 ms fade.
 5. **Scene lengths land on whole frames** (1/30 s), so picture and sound never drift apart over a long film.
 6. **Small changes regenerate only the changed sentences.** Give the new sentence a new take name (`"take": "t2"`); every other take is reused. A take is reused only if it was made by the same engine and voice from the same text, so a changed sentence under its old take name stops the run instead of reusing the old audio. A take is complete when its `.json` exists; the audio is written first and the `.json` last.
@@ -56,7 +56,8 @@ Neither timing matches the real voice exactly. The starter's example film runs 3
 
 ## Mix and loudness
 
+- **Default to no music** (`--no-music`). Product films get cut into shorter versions, and a music bed makes every cut audible and reads as ominous under a security story. Add a bed only when the brief asks for one.
 - Music sits under the voice by sidechain compression keyed on the voice (threshold 0.02, ratio 6, attack 20 ms, release 500 ms).
-- Two-pass `loudnorm` to -16 LUFS integrated, -1.5 dBTP true peak, for web video.
+- Two-pass `loudnorm` to -16 LUFS integrated, -2.0 dBTP true peak, for web video. The headroom below QA's -1.0 dBTP limit is for the share copy's AAC encode, which can raise the true peak by about 0.8 dB.
 - `--pad` synthesises a soft pad with ffmpeg (no licence to clear). `--music file` uses your own track: read its licence in full first and keep the licence text with the project.
 - The master mix, a voice-only master, and both cut per scene are written, so any scene can be rendered alone and any cut can be made later without the music.

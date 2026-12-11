@@ -53,7 +53,7 @@ Captures referred to below are in `<captures folder>`; every claim's evidence is
 ...
 
 **<last>. Close.**
-- **On screen:** end card: <product>, <one line on what it does>, <up to three short lines>, "Companies, people and data shown are fictitious."
+- **On screen:** end card: <product>, <one line on what it does>, <up to three short lines>
 - **Narration:** "<one action the viewer can take>"
 
 ## Production notes

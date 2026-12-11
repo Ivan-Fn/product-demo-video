@@ -23,7 +23,9 @@ One idea per shot. A shot makes one point: a list, then one row lifted; a page, 
 - **Do not raise a question the film cannot answer.** "Who approved it? No approval on file" was cut because no standard system records approvals for agents, so the scene had nothing to show.
 - **Use the seller's terms.** Section tags and the end card use the words of the sales deck the film will sit beside.
 - **Keep title cards short.** About 1.2 s, fading as the first shot of the part starts underneath.
-- **Close on an action.** "Pick one agent that runs outside your main cloud. See what it can reach."
+- **Close on an action.** "Pick one agent that runs outside your main cloud. See what it can reach." The end card shows the spoken action line and the web address, so a viewer who stops the film there can act on it.
+- **Stage a case a technical buyer believes.** Accurate product screens are not enough: the setup and the fix must be how real systems and teams work. An agent that calls a second AI vendor to draft the replies its own model already writes, or a fix that removes the very feature the service depends on while the film says customers are still served, loses a CTO at that scene. Have a realism reviewer read every draft (SKILL.md, gate 4).
+- **Say what the product records, not what the story implies.** If the product records that a run called a tool and separately what the agent can reach, the film says exactly that. It does not say the run read the data, or what the call sent, unless a screen in the product shows it.
 
 ## Claims
 
@@ -39,7 +41,7 @@ One idea per shot. A shot makes one point: a list, then one row lifted; a page, 
 - **No dates on screen or in the narration** when the film will live on a website. Crop "Last read …", "Changed …" and table date columns, or rebuild the screen without them.
 - **Nothing says lab, test, mock, demo, sandbox or staging**, on screen or in narration. Rename setup names ("XYZ Lab Agent" becomes the agent's story name).
 - **Replace real people with invented ones**, the same invented name on every screen ("Jordan Reyes, billing admin": first name, last name, role). Remove emails, tenant and object ids, IP addresses, build names and staff names. Redact with a pill that says what was removed, or rebuild the screen; never leave real values under a blur.
-- **End card footnote:** "Companies, people and data shown are fictitious."
+- **No fictitious-data note.** Do not put "Companies, people and data shown are fictitious." or any similar note on the end card or any other screen. The invented names already show it, and the note makes the product look staged. `lint-text.mjs` fails on it.
 - `scripts/lint-text.mjs` checks the narration, storyboard and scene source for dates, banned wording, personal data and hedges. It cannot read pixels: check captured images by eye.
 
 ## Length

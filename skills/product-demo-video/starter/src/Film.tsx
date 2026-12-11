@@ -4,7 +4,7 @@ import {AbsoluteFill, Series, staticFile, useCurrentFrame} from 'remotion';
 import {FONT} from './fonts';
 import {Background, CSS, CaptionBar} from './components/Stage';
 import {FPS} from './theme';
-import {type Timing, TimingContext, frames} from './timing';
+import {type Timing, TimingContext, anchors, frames} from './timing';
 import {SCENES} from './scenes';
 
 // The master film and single-scene compositions. Scenes are listed in scenes.tsx; their order
@@ -13,8 +13,11 @@ import {SCENES} from './scenes';
 export type SceneDef = {
   /** The picture, drawn from `t`, the second on this scene's own timeline. */
   Visual: (p: {t: number}) => ReactNode;
-  /** One short caption and the second it appears. Leave it out for no caption. */
-  caption?: [string, number];
+  /**
+   * One short caption and when it appears: a second, or a narrated word (with its occurrence
+   * when the word repeats), so the caption follows the voice. Leave it out for no caption.
+   */
+  caption?: [string, number | string, number?];
 };
 
 export type FilmProps = {timing: Timing; showCaptions: boolean; audio: string | null};
@@ -38,7 +41,7 @@ const SceneBody = ({timing, id, showCaptions}: {timing: Timing; id: string; show
     <AbsoluteFill>
       <Background offset={timing.scenes[id].offset} />
       <Visual t={t} />
-      {showCaptions && caption ? <CaptionBar t={t} text={caption[0]} on={caption[1]} /> : null}
+      {showCaptions && caption ? <CaptionBar t={t} text={caption[0]} on={typeof caption[1] === 'number' ? caption[1] : anchors(timing, id).w(caption[1], caption[2])} /> : null}
     </AbsoluteFill>
   );
 };

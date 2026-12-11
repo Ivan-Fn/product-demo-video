@@ -55,7 +55,7 @@ const Change = ({t}: {t: number}) => {
 };
 ```
 
-Write it in `src/film/scenes.tsx`, register it in `FILM_SCENES` there, and point `src/scenes.tsx` at `FILM_SCENES` instead of `EXAMPLE_SCENES`. The registry entry looks like this: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 0.8]}`. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
+Write it in `src/film/scenes.tsx`, register it in `FILM_SCENES` there, and point `src/scenes.tsx` at `FILM_SCENES` instead of `EXAMPLE_SCENES`. The registry entry looks like this: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 'role']}`. The caption's second item is the narrated word it appears on (add a third item, the occurrence, for a repeated word), so it never shows before the screen does; a number of seconds still works. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
 
 Rules the components already follow, and your scenes should too:
 
@@ -74,7 +74,7 @@ Rules the components already follow, and your scenes should too:
 | `ChatWindow` | a generic team chat with avatars and an APP badge for the agent | `channel`, `messages[]` (`at`, `who`, `bot`, `badge`) |
 | `EntityGraph` | people, agent, logins, roles, data in columns | `nodes[]` (`col`, `row`, `tone`, `at`, `reach`), `edges`, `pulses`, `litPaths`, `camera` |
 | `VerdictCard` | "Same change. Two answers." with two sides | `heading`, `left`, `right` (`label`, `verdict`, `detail`, `tone`, `at`) |
-| `EndCard` | product, tagline, lines, fictitious-data footnote | `product`, `tagline`, `lines`, `footnote` |
+| `EndCard` | product, tagline, up to three lines | `product`, `tagline`, `lines` |
 | `CaptionBar`, `SectionTag`, `TitleCard` | caption, section tag, dark part title | `text`/children, `on`, `off` |
 | `Ring`, `Mark`, `Chip`, `Redact` | highlight a region, a phrase, a change, a removed value | `on`, `off` |
 | `Whip`, `Behind` | pan between shots; push a shot back behind a card | `at`, `from`, `to`; `p` |
