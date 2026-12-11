@@ -24,7 +24,7 @@
 //    192x108 pixels differ by over 32 grey levels. A small reveal such as a status pill counts;
 //    background drift and compression noise do not.
 // 2c. Silence between scenes (with --timing, voiced builds): FAIL when the gap from one scene's
-//    last word to the next scene's first word is over --max-gap (2.0) s. The end card is exempt.
+//    last word to the next scene's first word is over --max-gap (1.5) s. The end card is exempt.
 // 3. Loudness: integrated loudness within 1 LU of --lufs (-16), true peak at or below -1 dBTP.
 //    A voiced build (timing without placeholder) that is silent FAILs.
 // 4. Size: with --max-mb, FAIL when the file is larger (share copies stay under 25 MB).
@@ -58,7 +58,7 @@ const target = Number(args.lufs ?? -16);
 const DETAIL = Number(args.detail ?? 2.0);
 const FREEZE_WARN = Number(args['freeze-warn'] ?? 5);
 const FREEZE_FAIL = Number(args['freeze-fail'] ?? Infinity);
-const MAX_GAP = Number(args['max-gap'] ?? 2.0);
+const MAX_GAP = Number(args['max-gap'] ?? 1.5);
 const SETTLE = Number(args.settle ?? 2.0);
 const CHANGE = Number(args.change ?? 8);
 

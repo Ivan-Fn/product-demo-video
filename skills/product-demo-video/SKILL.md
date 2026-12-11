@@ -105,7 +105,7 @@ One request per sentence on `eleven_v4`, each carrying the request ids of up to 
 ### 6. Audio assembly
 
 ```bash
-node "$PDV/scripts/assemble-audio.mjs" --narration narration/narration-v1.json --voice-dir voice --take t1 --out audio/v1 --pad
+node "$PDV/scripts/assemble-audio.mjs" --narration narration/narration-v1.json --voice-dir voice --take t1 --out audio/v1 --no-music
 ```
 
 Joins the sentences with the planned pauses (minus the 0.2 s the take edges already carry), cuts only between words, puts each scene on whole frames, ducks the music under the voice, normalises to -16 LUFS, and writes `timing.json` with every word's time. It refuses a take whose text no longer matches the narration. Use `--music track.wav` for a licensed track instead of the synthesised pad. An interrupted build leaves nothing behind, so the same `--out` can be used again.
