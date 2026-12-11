@@ -127,6 +127,14 @@ test('lint-text.mjs finds personal data in code-like literals and in spoken-only
   assert.match(r2.stdout, /s01 \(spoken\)/);
 });
 
+test('lint-text.mjs fails a note that the names shown are fictitious', () => {
+  const d = tmpdir();
+  fs.writeFileSync(path.join(d, 'scene.tsx'), 'export const A = () => <div>Companies, people and data shown are fictitious.</div>;\n');
+  const r = run('lint-text.mjs', [path.join(d, 'scene.tsx')]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /disclaimer/);
+});
+
 test('lint-text.mjs leaves class names alone', () => {
   const d = tmpdir();
   fs.writeFileSync(path.join(d, 'scene.tsx'), 'export const A = () => <div className="test stage">Order shipped.</div>;\nconst k = \'demo\';\n');

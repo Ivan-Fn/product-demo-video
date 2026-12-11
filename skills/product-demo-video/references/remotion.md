@@ -74,7 +74,7 @@ Rules the components already follow, and your scenes should too:
 | `ChatWindow` | a generic team chat with avatars and an APP badge for the agent | `channel`, `messages[]` (`at`, `who`, `bot`, `badge`) |
 | `EntityGraph` | people, agent, logins, roles, data in columns | `nodes[]` (`col`, `row`, `tone`, `at`, `reach`), `edges`, `pulses`, `litPaths`, `camera` |
 | `VerdictCard` | "Same change. Two answers." with two sides | `heading`, `left`, `right` (`label`, `verdict`, `detail`, `tone`, `at`) |
-| `EndCard` | product, tagline, lines, fictitious-data footnote | `product`, `tagline`, `lines`, `footnote` |
+| `EndCard` | product, tagline, up to three lines | `product`, `tagline`, `lines` |
 | `CaptionBar`, `SectionTag`, `TitleCard` | caption, section tag, dark part title | `text`/children, `on`, `off` |
 | `Ring`, `Mark`, `Chip`, `Redact` | highlight a region, a phrase, a change, a removed value | `on`, `off` |
 | `Whip`, `Behind` | pan between shots; push a shot back behind a card | `at`, `from`, `to`; `p` |

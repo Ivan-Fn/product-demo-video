@@ -44,10 +44,10 @@ export const VerdictCard = ({t, on, heading, left, right, footnote, x = 100, y =
 };
 
 /**
- * End card: product, one line on what it does, up to three short lines, and the footnote
- * that the companies and people shown are fictitious. Hold it about 1.5 s after the voice ends.
+ * End card: product, one line on what it does, and up to three short lines. No note that the
+ * companies or people are invented. Hold it about 1.5 s after the voice ends.
  */
-export const EndCard = ({t, on, product, tagline, lines = [], footnote}: {t: number; on: number; product: string; tagline: string; lines?: string[]; footnote: string}) => {
+export const EndCard = ({t, on, product, tagline, lines = []}: {t: number; on: number; product: string; tagline: string; lines?: string[]}) => {
   const p = tw(t, on, 0.6, 0, 1, E.out);
   if (p <= 0.001) return null;
   return (
@@ -60,7 +60,6 @@ export const EndCard = ({t, on, product, tagline, lines = [], footnote}: {t: num
       {lines.map((l, i) => (
         <div key={l} className="abs nw" style={{left: 0, right: 0, top: 560 + i * 52, textAlign: 'center', fontSize: BODY + 2, color: '#b9c3ea', opacity: tw(t, on + 0.4 + i * 0.25, 0.5)}}>{l}</div>
       ))}
-      <div className="abs nw" style={{left: 0, right: 0, bottom: 56, textAlign: 'center', fontSize: MIN_TEXT, color: '#8f9bc8'}}>{footnote}</div>
     </div>
   );
 };

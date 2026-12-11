@@ -132,7 +132,7 @@ const Verdict = ({t}: {t: number}) => {
 
 // ------------------------------------------------------------------ scene 5: end card (no narration)
 const End = ({t}: {t: number}) => (
-  <EndCard t={t} on={0} product="Tarnwell" tagline="See what your AI agents can reach." lines={['People, agents, logins and data in one graph', 'Every change checked on every scan']} footnote="Companies, people and data shown are fictitious." />
+  <EndCard t={t} on={0} product="Tarnwell" tagline="See what your AI agents can reach." lines={['People, agents, logins and data in one graph', 'Every change checked on every scan']} />
 );
 
 export const EXAMPLE_SCENES: Record<string, SceneDef> = {

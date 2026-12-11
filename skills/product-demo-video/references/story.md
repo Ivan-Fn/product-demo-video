@@ -41,7 +41,7 @@ One idea per shot. A shot makes one point: a list, then one row lifted; a page, 
 - **No dates on screen or in the narration** when the film will live on a website. Crop "Last read …", "Changed …" and table date columns, or rebuild the screen without them.
 - **Nothing says lab, test, mock, demo, sandbox or staging**, on screen or in narration. Rename setup names ("XYZ Lab Agent" becomes the agent's story name).
 - **Replace real people with invented ones**, the same invented name on every screen ("Jordan Reyes, billing admin": first name, last name, role). Remove emails, tenant and object ids, IP addresses, build names and staff names. Redact with a pill that says what was removed, or rebuild the screen; never leave real values under a blur.
-- **End card footnote:** "Companies, people and data shown are fictitious."
+- **No fictitious-data note.** Do not put "Companies, people and data shown are fictitious." or any similar note on the end card or any other screen. The invented names already show it, and the note makes the product look staged. `lint-text.mjs` fails on it.
 - `scripts/lint-text.mjs` checks the narration, storyboard and scene source for dates, banned wording, personal data and hedges. It cannot read pixels: check captured images by eye.
 
 ## Length

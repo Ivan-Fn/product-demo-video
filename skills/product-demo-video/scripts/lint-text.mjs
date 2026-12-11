@@ -14,6 +14,8 @@
 //   wording   lab, test, mock, demo, sandbox, staging, dummy, fake: a viewer reads the setup as
 //             not real (add your own with --ban; let a word through with --allow)
 //   personal  an email address, IPv4 address, UUID or long hex/number id
+//   disclaimer "fictitious", "fictional", "for illustration": a note that the names are invented;
+//             the viewer can see that, and the note makes the product look staged
 // WARN:
 //   relative  yesterday, today, last week: dates in disguise
 //   hedge     "medium confidence", "low confidence", "not an attack": a hedge said aloud undoes
@@ -33,6 +35,7 @@ const RULES = [
   ['FAIL', 'date', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b(?:19|20)\d{2}\b/],
   ['FAIL', 'wording', new RegExp(`\\b(?:${bans.join('|')})\\b`, 'i')],
   ['FAIL', 'personal', /[\w.+-]+@[\w-]+\.[\w.-]+/],
+  ['FAIL', 'disclaimer', /\b(?:fictitious|fictional|for illustration(?: only| purposes)?)\b/i],
   ['FAIL', 'personal', /\b(?:\d{1,3}\.){3}\d{1,3}\b/],
   ['FAIL', 'personal', /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i],
   ['FAIL', 'personal', /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{16,}\b|\b\d{9,}\b/i],

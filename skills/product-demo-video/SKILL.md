@@ -155,7 +155,7 @@ One case only, four to six scenes: the system and its users, the change, the pro
 These are the ones broken most often. `$PDV/references/story.md` and `$PDV/references/screens.md` have the rest and the reasons.
 
 - Every claim on screen or in narration has a row in the facts table. Verdicts are quoted verbatim. A supported claim is not hedged aloud; an unsupported one is not made.
-- No dates on screen or in narration for a film that will live on a website. Nothing says lab, test, mock or demo. Real people, emails, ids and IP addresses are replaced or removed, the same invented name on every screen, and the end card says the companies and people shown are fictitious.
+- No dates on screen or in narration for a film that will live on a website. Nothing says lab, test, mock or demo. Real people, emails, ids and IP addresses are replaced or removed, and the same invented name is used on every screen. No screen says the companies, people or data are fictitious: the invented names already show it, and the note makes the product look staged.
 - The viewer is told what each case is, why it is bad even if intended, and who gained access that should not have it. One case at a time.
 - Each of the product's screens is on view for at least 4 s, counting its narration; silent tails stay at 0.6 to 1.5 s. Vendor cards are scaled to fill the frame.
 - Frame 0 is the poster: a title card or the first card, complete. Every scene whips in or opens complete; no cut shows the background.
