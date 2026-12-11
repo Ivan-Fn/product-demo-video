@@ -144,6 +144,16 @@ test('stills.mjs refuses an interval of zero', () => {
   assert.match(r.stderr, /--every must be a positive number/);
 });
 
+test('render.mjs needs a topic name for its files', () => {
+  const d = tmpdir();
+  const none = run('render.mjs', ['--project', d, '--audio', d, '--out', path.join(d, 'r')]);
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /--name <film-topic>/);
+  const bad = run('render.mjs', ['--project', d, '--audio', d, '--out', path.join(d, 'r'), '--name', 'Master Share']);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /lowercase words joined by hyphens/);
+});
+
 test('qa.mjs fails an empty poster frame and a long silence between scenes', () => {
   const d = tmpdir();
   const video = path.join(d, 'blank-start.mp4');

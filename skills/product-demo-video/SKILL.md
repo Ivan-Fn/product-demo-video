@@ -129,12 +129,12 @@ Anchors are resolved when a frame renders, not when the code compiles: a typeche
 ### 8. Render and QA
 
 ```bash
-node "$PDV/scripts/render.mjs" --project remotion --audio audio/v1 --out renders/v1 --scenes all
-node "$PDV/scripts/qa.mjs" renders/v1/master.mp4 --out qa/v1 --timing audio/v1/timing.json --narration narration/narration-v1.json --whisper
-node "$PDV/scripts/qa.mjs" renders/v1/master-share-1600.mp4 --out qa/v1-share --timing audio/v1/timing.json --max-mb 25
+node "$PDV/scripts/render.mjs" --project remotion --audio audio/v1 --out renders/v1 --name <film-topic> --scenes all
+node "$PDV/scripts/qa.mjs" renders/v1/<film-topic>-v1.mp4 --out qa/v1 --timing audio/v1/timing.json --narration narration/narration-v1.json --whisper
+node "$PDV/scripts/qa.mjs" renders/v1/<film-topic>-v1-share-1600.mp4 --out qa/v1-share --timing audio/v1/timing.json --max-mb 25
 ```
 
-`render.mjs` writes the master (captions and music), a cut without captions and with voice only, each scene alone with `--scenes`, the share copy (at most 24 MB, 1600x900), the props it used, a snapshot of `src/` and `render.json`. A rerun into the same folder resumes only if the source and the audio build are unchanged. `share.mjs` is only for a share copy at another size or of another master. `qa.mjs` needs a new `--out` for each round. It makes contact sheets and fails on: frames it cannot decode; an empty frame 0 (the poster); any background-only stretch of 1 s or more; any empty frame from 0.1 s before to 0.3 s after a scene starts; a still picture of 8 s or more (warns at 5 s); a gap of over 2 s between one scene's last word and the next scene's first; a file whose length differs from the timing; a voiced build that is silent; loudness off -16 LUFS by more than 1 LU or a true peak above -1 dBTP; a file over `--max-mb`; and, with `--whisper`, a scene whose transcript does not match the narration in order.
+`--name` is the film's topic in lowercase words joined by hyphens (`acme-vendor-breach`); every file is named `<topic>-<version>`, so a file sent on its own says which film and version it is. `render.mjs` writes the master (captions and music), a cut without captions and with voice only, each scene alone with `--scenes`, the share copy (at most 24 MB, 1600x900), the props it used, a snapshot of `src/` and `render.json`. A rerun into the same folder resumes only if the source and the audio build are unchanged. `share.mjs` is only for a share copy at another size or of another master. `qa.mjs` needs a new `--out` for each round. It makes contact sheets and fails on: frames it cannot decode; an empty frame 0 (the poster); any background-only stretch of 1 s or more; any empty frame from 0.1 s before to 0.3 s after a scene starts; (it warns on a still picture of 5 s or more); a gap of over 2 s between one scene's last word and the next scene's first; a file whose length differs from the timing; a voiced build that is silent; loudness off -16 LUFS by more than 1 LU or a true peak above -1 dBTP; a file over `--max-mb`; and, with `--whisper`, a scene whose transcript does not match the narration in order.
 
 **Done when** both QA reports have no FAIL, every contact sheet has been read, one frame of the share copy has been checked at full size for legible small text, and a viewer review has run (below).
 

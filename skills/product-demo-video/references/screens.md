@@ -25,7 +25,7 @@ If a vendor's AI output carries a disclaimer ("AI-generated content may be incor
 - **No background-only stretch of 1 s or more** anywhere. `qa.mjs` fails on it.
 - **The product's screens are on view, complete, for at least 4 s in total, counting the time they are narrated.** In early films the product's screens flew past while vendor animations took longer. The fix is not silence: a later film held 4 s of silence after each product scene, and the viewer heard 3.5 to 4.5 s of dead air on a frozen screen at every scene end.
 - **Silent tails are short.** The silence after a scene's last word is 0.6 to 1.5 s; up to 2.5 s only on the end card. `assemble-audio.mjs` warns on a tail over 1.5 s, and `qa.mjs` fails a gap of over 2 s between scenes.
-- **Nothing sits still for long.** Every product screen and card drifts slowly while it is on view (`Drift` below). `qa.mjs` warns at 5 s of a still picture and fails at 8 s.
+- **Change the picture on words, not with a continuous zoom.** A screen that sits unchanged for a long stretch reads as a slide, so give it a beat tied to the narration: a mark, a ring, a row lifting, a card arriving. Never animate a slow continuous scale or drift on a screen with text. Chromium snaps glyphs to the pixel grid on every frame, so the lines visibly shake up and down; one film added a 3 % drift to every scene to pass a still-picture check and the viewer saw every page shimmer. `qa.mjs` warns at 5 s of a still picture; it is a prompt to add a beat, not a failure.
 - **A container arrives with its content.** A card, list or page never appears more than 1 s before its first row, and a heading never sits with nothing under it. An empty findings list or a lone "Recommended action" heading reads as a broken page.
 - **Pauses line up with screen changes.** Anchor every move to a narrated word (`T.w('payments')`), never to a fixed second, so a new take or a new pause moves the picture with it. Start a move under the end of the previous sentence, not after the silence.
 - **Anchors on repeated words pick the wrong one.** The starter throws when a word occurs twice and no occurrence is given, and when an anchor word is missing from the narration.
@@ -44,7 +44,7 @@ From a study of a large vendor's launch film, adapted:
 | Ring | an orange ring around a region | `Ring` |
 | Push back | the previous shot blurs and shrinks behind a new card | `Behind` |
 | Whip | camera pan between shots with motion blur | `Whip` |
-| Drift | the page never sits still: 1 to 3 percent drift over the scene (a rule, not an option) | `ProductPage drift` |
+| Drift | only on a picture without small text (a background, a diagram of icons): a slow zoom makes text shimmer | `ProductPage drift` |
 | Reach lighting | a path turns red and pulses run from each person to the new data | `EntityGraph` `reach`, `pulses`, `litPaths` |
 | Camera | a slow zoom to the new reach during the hold | `EntityGraph` `camera` |
 | Title card | a dark card, blur-in title, 1.2 s, fades as the shot starts | `TitleCard` |
@@ -66,3 +66,5 @@ Colours mean something: green good, red bad, amber warning; use them only for th
 - Grey placeholder rows and an empty "When" column that made a product page look like a mockup.
 - A sidebar with invented items, text too large for its width, and no icons.
 - A caption that appeared before the screen showed what it said.
+- Text that shook up and down on every page, from a continuous 3 % zoom added to avoid a still picture.
+- A title card that changed after 1.3 s, too fast to read: hold a title card that a viewer must read for about 2.5 s.

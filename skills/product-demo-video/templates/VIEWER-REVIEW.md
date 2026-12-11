@@ -8,14 +8,14 @@ of each structure. Replace every <...>. The reviewer changes no files.
 Review a rendered product film as a first-time viewer would experience it, and turn every problem into a fix for this film and, when a rule or check of the skill let it through, a change to the skill.
 
 Files:
-- `<path>/renders/<version>/master.mp4`: the film.
+- `<path>/renders/<version>/<topic>-<version>.mp4`: the film.
 - `<path>/audio/<build>/timing.json`: scene lengths, offsets and word times. A scene's hold is the silence after its last word.
 - `<path>/storyboard/STORYBOARD-draft<N>.md`: what each scene should show.
 - `<path>/qa/<version>/`: contact sheets, one tile every 2 s.
 - The skill: `$PDV/SKILL.md`, `$PDV/references/screens.md`, `$PDV/references/story.md`, `$PDV/scripts/qa.mjs`, `$PDV/scripts/assemble-audio.mjs`.
 
 Measure first:
-- Silences in the voice-only cut (`master-nocap-voice.mp4`): `ffmpeg -i <file> -af silencedetect=noise=-40dB:d=0.8 -f null -`. List every gap over 1.2 s with its time and scene.
+- Silences in the voice-only cut (`<topic>-<version>-nocap-voice.mp4`): `ffmpeg -i <file> -af silencedetect=noise=-40dB:d=0.8 -f null -`. List every gap over 1.2 s with its time and scene.
 - Still picture: `ffmpeg -i <file> -vf freezedetect=n=0.0005:d=5 -f null -`.
 - Frames around every cut: extract frames 0.1 s before to 0.3 s after each scene start, and frame 0.
 

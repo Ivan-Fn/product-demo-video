@@ -10,9 +10,9 @@ Every draft, take, audio build and render of this film is kept. The film will be
 | Item | File |
 |---|---|
 | Approved storyboard | `storyboard/STORYBOARD-draft<N>.md` |
-| Master | `renders/v<M>/master.mp4` |
-| Share copy | `renders/v<M>/master-share-1600.mp4` (<size> MB) |
-| Without captions, voice only | `renders/v<M>/master-nocap-voice.mp4` |
+| Master | `renders/v<M>/<topic>-v<M>.mp4` |
+| Share copy | `renders/v<M>/<topic>-v<M>-share-1600.mp4` (<size> MB) |
+| Without captions, voice only | `renders/v<M>/<topic>-v<M>-nocap-voice.mp4` |
 
 ## History
 

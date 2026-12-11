@@ -14,8 +14,9 @@
 //    0.1 s before to 0.3 s after a scene starts is empty (a cut must never flash the background),
 //    and when the file's length differs from the timing by more than 0.1 s.
 // 2b. Frozen picture: ffmpeg freezedetect. WARN on each still stretch of --freeze-warn (5) s or
-//    more, FAIL at --freeze-fail (8) s or more. A screen that sits still while the voice talks
-//    reads as a slide; drift it.
+//    more. A screen that sits still while the voice talks reads as a slide: add a beat on a word
+//    (a mark, a ring, a row). Never fix it with a continuous zoom: text shimmers. Warn only,
+//    unless --freeze-fail is given.
 // 2c. Silence between scenes (with --timing, voiced builds): FAIL when the gap from one scene's
 //    last word to the next scene's first word is over --max-gap (2.0) s. The end card is exempt.
 // 3. Loudness: integrated loudness within 1 LU of --lufs (-16), true peak at or below -1 dBTP.
@@ -50,7 +51,7 @@ const blankSeconds = Number(args['blank-seconds'] ?? 1);
 const target = Number(args.lufs ?? -16);
 const DETAIL = Number(args.detail ?? 2.0);
 const FREEZE_WARN = Number(args['freeze-warn'] ?? 5);
-const FREEZE_FAIL = Number(args['freeze-fail'] ?? 8);
+const FREEZE_FAIL = Number(args['freeze-fail'] ?? Infinity);
 const MAX_GAP = Number(args['max-gap'] ?? 2.0);
 
 const results = [];
