@@ -7,7 +7,7 @@
 // sentence, the middle of every pause, every `--every` seconds, and 0.2 s before the end.
 // Writes <out>/<scene>-<seconds>.png, a contact sheet per scene (<out>/sheet-<scene>.png, tiles
 // left to right in time order) and <out>/stills.txt with the time of each tile.
-// Never overwrites a still; use a new --out round for each pass.
+// Refuses an --out folder that is not empty: an earlier round's bundle would show old source.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,6 +18,9 @@ const args = parseArgs(process.argv.slice(2));
 if (!args.project || !args.timing || !args.out) die('usage: stills.mjs --project remotion --timing audio/v1/timing.json --out qa/r1 [--scenes s01,s02] [--every 1.5]');
 const project = path.resolve(args.project);
 const timing = readJson(path.resolve(args.timing));
+// A folder from an earlier round holds that round's bundle, so its stills would show the old
+// source: refuse it instead of reusing the bundle.
+if (fs.existsSync(path.resolve(args.out)) && fs.readdirSync(path.resolve(args.out)).length) die(`${args.out} already holds an earlier round; use a new --out`);
 const out = ensureDir(path.resolve(args.out));
 const every = positive(args.every ?? 1.5, 'every');
 const scenes = args.scenes ? String(args.scenes).split(',') : timing.order;

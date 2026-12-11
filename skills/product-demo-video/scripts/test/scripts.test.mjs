@@ -144,6 +144,17 @@ test('lint-text.mjs leaves class names alone', () => {
   assert.doesNotMatch(r.stdout, /"demo"/);
 });
 
+test('stills.mjs refuses a folder from an earlier round', () => {
+  const d = tmpdir();
+  const out = path.join(d, 'r1');
+  fs.mkdirSync(path.join(out, '.bundle'), {recursive: true});
+  const timing = path.join(d, 'timing.json');
+  fs.writeFileSync(timing, JSON.stringify({order: ['s01'], scenes: {s01: {length: 2, offset: 0}}}));
+  const r = run('stills.mjs', ['--project', d, '--timing', timing, '--out', out]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr + r.stdout, /earlier round/);
+});
+
 test('stills.mjs refuses an interval of zero', () => {
   const d = tmpdir();
   fs.writeFileSync(path.join(d, 'timing.json'), JSON.stringify({order: [], scenes: {}}));
