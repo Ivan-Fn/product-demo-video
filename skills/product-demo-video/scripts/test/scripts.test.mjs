@@ -144,6 +144,21 @@ test('stills.mjs refuses an interval of zero', () => {
   assert.match(r.stderr, /--every must be a positive number/);
 });
 
+test('qa.mjs fails an empty poster frame and a long silence between scenes', () => {
+  const d = tmpdir();
+  const video = path.join(d, 'blank-start.mp4');
+  // 0.5 s of plain background, then a test pattern: frame 0 is empty, the rest has content.
+  const ff = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x8899ee:size=640x360:rate=30:duration=0.5', '-f', 'lavfi', '-i', 'testsrc=size=640x360:rate=30:duration=3.5', '-filter_complex', '[0:v][1:v]concat=n=2:v=1[v]', '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', video]);
+  assert.equal(ff.status, 0, ff.stderr?.toString());
+  const timing = path.join(d, 'timing.json');
+  const words = (s, e) => [{w: 'one', s, e, seg: 0}];
+  fs.writeFileSync(timing, JSON.stringify({placeholder: false, voice_engines: ['elevenlabs'], order: ['s01', 's02', 's03'], scenes: {s01: {offset: 0, length: 2, words: words(0.6, 0.9)}, s02: {offset: 2, length: 1.5, words: words(1.0, 1.2)}, s03: {offset: 3.5, length: 0.5, words: []}}}));
+  const r = run('qa.mjs', [video, '--out', path.join(d, 'qa'), '--timing', timing]);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /FAIL poster frame/);
+  assert.match(r.stdout, /FAIL silence between scenes: .*s01 to s02: 2\.10 s/);
+});
+
 test('qa.mjs fails a film shorter than its timing, and a scene that is not in the file', () => {
   const d = tmpdir();
   const video = path.join(d, 'short.mp4');

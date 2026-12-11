@@ -57,6 +57,6 @@ Neither timing matches the real voice exactly. The starter's example film runs 3
 ## Mix and loudness
 
 - Music sits under the voice by sidechain compression keyed on the voice (threshold 0.02, ratio 6, attack 20 ms, release 500 ms).
-- Two-pass `loudnorm` to -16 LUFS integrated, -1.5 dBTP true peak, for web video.
+- Two-pass `loudnorm` to -16 LUFS integrated, -2.0 dBTP true peak, for web video. The headroom below QA's -1.0 dBTP limit is for the share copy's AAC encode, which can raise the true peak by about 0.8 dB.
 - `--pad` synthesises a soft pad with ffmpeg (no licence to clear). `--music file` uses your own track: read its licence in full first and keep the licence text with the project.
 - The master mix, a voice-only master, and both cut per scene are written, so any scene can be rendered alone and any cut can be made later without the music.

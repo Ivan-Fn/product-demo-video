@@ -167,7 +167,7 @@ if (args.music) {
 
 // ---------------------------------------------------------------- mix and loudness
 // The bed is ducked by the voice (sidechain compression), then the mix and the voice-only stem
-// each go through two-pass loudnorm to -16 LUFS integrated and -1.5 dBTP. Per-scene stems are
+// each go through two-pass loudnorm to -16 LUFS integrated and -2.0 dBTP. Per-scene stems are
 // cut from these masters, so every scene sits at the same level as in the full film (a scene
 // without narration keeps its bed instead of failing to normalise silence).
 const voiceOut = path.join(OUT, 'master-voice.wav');
@@ -201,4 +201,8 @@ if (fs.existsSync(FINAL)) die(`${rel(FINAL)} appeared while building; this build
 fs.renameSync(OUT, FINAL);
 complete = true;
 console.table(report);
+// The viewer sees the scene's screen while it is narrated, so a long silent tail reads as dead
+// air. Holds over 1.5 s are for the end card only.
+const longTails = report.slice(0, -1).filter((r) => Number(r.hold_after_voice) > 1.5);
+if (longTails.length) console.warn(`WARN silent tail over 1.5 s on ${longTails.map((r) => `${r.scene} (${r.hold_after_voice} s)`).join(', ')}: shorten the tail unless the screen needs reading time after the voice`);
 console.log(`total ${total.toFixed(2)} s, ${timing.order.length} scenes -> ${rel(FINAL)}${placeholder ? ' (placeholder timing: re-time after the voice is made)' : ''}`);

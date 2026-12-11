@@ -180,7 +180,7 @@ export function estimateWords(text, {wpm = 152, start = 0.1, span} = {}) {
 }
 
 /** Two-pass loudness measurement with ffmpeg's loudnorm. */
-export function measureLoudness(file, {I = -16, TP = -1.5, LRA = 11} = {}) {
+export function measureLoudness(file, {I = -16, TP = -2.0, LRA = 11} = {}) {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:print_format=json`, '-f', 'null', '-'], {encoding: 'utf8', maxBuffer: 1 << 28});
   const err = r.stderr ?? '';
   const i = err.lastIndexOf('{');
@@ -188,8 +188,12 @@ export function measureLoudness(file, {I = -16, TP = -1.5, LRA = 11} = {}) {
   return JSON.parse(err.slice(i, err.indexOf('}', i) + 1));
 }
 
-/** Normalise to -16 LUFS integrated, -1.5 dBTP, with the measured values (second pass, linear). */
-export function loudnorm(src, dst, {I = -16, TP = -1.5, LRA = 11} = {}) {
+/**
+ * Normalise to -16 LUFS integrated, -2.0 dBTP, with the measured values (second pass, linear).
+ * -2.0 rather than -1.5 leaves headroom for the share copy's AAC encode, which raised the true
+ * peak of one film from -1.5 to -0.7 dBTP and failed QA's -1.0 limit.
+ */
+export function loudnorm(src, dst, {I = -16, TP = -2.0, LRA = 11} = {}) {
   const m = measureLoudness(src, {I, TP, LRA});
   if (!Number.isFinite(Number(m.input_i))) throw new Error(`${src} is silent; nothing to normalise`);
   ffmpeg(['-i', src, '-af', `loudnorm=I=${I}:TP=${TP}:LRA=${LRA}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=${SR}`, '-ar', String(SR), dst]);

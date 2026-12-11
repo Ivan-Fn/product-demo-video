@@ -9,9 +9,15 @@
 //    them: a sheet shows in a minute what scrubbing the film takes ten minutes to show.
 // 2. Empty frames: a frame is "background only" when its centre band (the area between the
 //    section tag and the caption) has almost no edges. FAIL on any stretch of --blank-seconds or
-//    more, and when the frames cannot be decoded. With --timing, also FAIL when a scene's frame
-//    at 0.2 s is empty or missing (the first element of every scene must be on screen by then),
+//    more, and when the frames cannot be decoded. FAIL when frame 0 is background only: it is
+//    the poster a player shows before play. With --timing, also FAIL when any sampled frame from
+//    0.1 s before to 0.3 s after a scene starts is empty (a cut must never flash the background),
 //    and when the file's length differs from the timing by more than 0.1 s.
+// 2b. Frozen picture: ffmpeg freezedetect. WARN on each still stretch of --freeze-warn (5) s or
+//    more, FAIL at --freeze-fail (8) s or more. A screen that sits still while the voice talks
+//    reads as a slide; drift it.
+// 2c. Silence between scenes (with --timing, voiced builds): FAIL when the gap from one scene's
+//    last word to the next scene's first word is over --max-gap (2.0) s. The end card is exempt.
 // 3. Loudness: integrated loudness within 1 LU of --lufs (-16), true peak at or below -1 dBTP.
 //    A voiced build (timing without placeholder) that is silent FAILs.
 // 4. Size: with --max-mb, FAIL when the file is larger (share copies stay under 25 MB).
@@ -43,6 +49,9 @@ const every = Number(args.every ?? 2);
 const blankSeconds = Number(args['blank-seconds'] ?? 1);
 const target = Number(args.lufs ?? -16);
 const DETAIL = Number(args.detail ?? 2.0);
+const FREEZE_WARN = Number(args['freeze-warn'] ?? 5);
+const FREEZE_FAIL = Number(args['freeze-fail'] ?? 8);
+const MAX_GAP = Number(args['max-gap'] ?? 2.0);
 
 const results = [];
 const add = (check, status, detail) => {
@@ -112,15 +121,56 @@ if (n === 0) add('empty frames', 'FAIL', 'no frames decoded, so nothing was chec
 else if (long.length) add('empty frames', 'FAIL', `background only for ${blankSeconds} s or more at ${long.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ')}`);
 else add('empty frames', 'PASS', `no stretch of ${blankSeconds} s or more with background only (shorter: ${stretches.length ? stretches.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ') : 'none'})`);
 
+if (n > 0) {
+  if (empty(0)) add('poster frame', 'FAIL', 'frame 0 is background only; it is the poster a player shows before play. Draw the title card or the first card complete at frame 0');
+  else add('poster frame', 'PASS', 'frame 0 has content');
+}
+
+// ---------------------------------------------------------------- frozen picture
+{
+  const fz = spawnSync('ffmpeg', ['-v', 'info', '-i', video, '-vf', `freezedetect=n=0.0005:d=${FREEZE_WARN}`, '-map', '0:v:0', '-f', 'null', '-'], {encoding: 'utf8', maxBuffer: 1 << 26});
+  const log = `${fz.stderr ?? ''}`;
+  const starts = [...log.matchAll(/freeze_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const durs = [...log.matchAll(/freeze_duration: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = starts.map((a, i) => a + (durs[i] ?? duration - a));
+  const still = starts.map((a, i) => [a, ends[i]]);
+  const tooLong = still.filter(([a, b]) => b - a >= FREEZE_FAIL);
+  const list = (xs) => xs.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(', ');
+  if (fz.status !== 0) add('frozen picture', 'WARN', 'freezedetect did not run');
+  else if (tooLong.length) add('frozen picture', 'FAIL', `picture still for ${FREEZE_FAIL} s or more at ${list(tooLong)}${still.length > tooLong.length ? `; ${FREEZE_WARN} s or more at ${list(still.filter((x) => !tooLong.includes(x)))}` : ''}`);
+  else if (still.length) add('frozen picture', 'WARN', `picture still for ${FREEZE_WARN} s or more at ${list(still)}`);
+  else add('frozen picture', 'PASS', `no still stretch of ${FREEZE_WARN} s or more`);
+}
+
 if (timing) {
   const late = [];
   for (const id of timing.order) {
-    const f = Math.round((timing.scenes[id].offset + 0.2) * SAMPLE_FPS);
-    if (f >= n) late.push(`${id} at ${(timing.scenes[id].offset + 0.2).toFixed(1)} s (not in the file)`);
-    else if (empty(f)) late.push(`${id} at ${(timing.scenes[id].offset + 0.2).toFixed(1)} s`);
+    const start = timing.scenes[id].offset;
+    const bad = [];
+    for (let f = Math.max(0, Math.round((start - 0.1) * SAMPLE_FPS)); f <= Math.round((start + 0.3) * SAMPLE_FPS); f++) {
+      if (f >= n) {
+        bad.push('not in the file');
+        break;
+      }
+      if (empty(f)) bad.push(`${(f / SAMPLE_FPS).toFixed(1)} s`);
+    }
+    if (bad.length) late.push(`${id} (${bad.join(', ')})`);
   }
-  if (late.length) add('scene starts', 'FAIL', `empty or missing at 0.2 s into: ${late.join(', ')}`);
-  else add('scene starts', 'PASS', `every scene shows content 0.2 s after it starts (${timing.order.length} scenes)`);
+  if (late.length) add('scene starts', 'FAIL', `background only within 0.1 s before to 0.3 s after the start of: ${late.join('; ')}`);
+  else add('scene starts', 'PASS', `every frame from 0.1 s before to 0.3 s after each scene start has content (${timing.order.length} scenes)`);
+  if (!timing.placeholder) {
+    const voiced = timing.order.filter((id) => (timing.scenes[id].words ?? []).length);
+    const gaps = [];
+    for (let i = 0; i + 1 < voiced.length; i++) {
+      const a = timing.scenes[voiced[i]];
+      const b = timing.scenes[voiced[i + 1]];
+      if (voiced[i + 1] === timing.order.at(-1)) continue;
+      const g = b.offset + b.words[0].s - (a.offset + a.words.at(-1).e);
+      if (g > MAX_GAP) gaps.push(`${voiced[i]} to ${voiced[i + 1]}: ${g.toFixed(2)} s`);
+    }
+    if (gaps.length) add('silence between scenes', 'FAIL', `over ${MAX_GAP} s from the last word to the next scene's first word: ${gaps.join(', ')}. Shorten the tail; the screen is already on view while it is narrated`);
+    else add('silence between scenes', 'PASS', `every gap between scenes is ${MAX_GAP} s or less`);
+  }
   const expected = timing.order.reduce((a, id) => a + timing.scenes[id].length, 0);
   if (Math.abs(expected - duration) > 0.1) add('length', 'FAIL', `timing.json adds up to ${expected.toFixed(2)} s; the file is ${duration.toFixed(2)} s. Was it rendered from this timing?`);
   else add('length', 'PASS', `${duration.toFixed(2)} s, as the timing says`);

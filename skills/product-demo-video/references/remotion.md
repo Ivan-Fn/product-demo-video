@@ -55,7 +55,7 @@ const Change = ({t}: {t: number}) => {
 };
 ```
 
-Write it in `src/film/scenes.tsx`, register it in `FILM_SCENES` there, and point `src/scenes.tsx` at `FILM_SCENES` instead of `EXAMPLE_SCENES`. The registry entry looks like this: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 0.8]}`. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
+Write it in `src/film/scenes.tsx`, register it in `FILM_SCENES` there, and point `src/scenes.tsx` at `FILM_SCENES` instead of `EXAMPLE_SCENES`. The registry entry looks like this: `s02: {Visual: Change, caption: ["One new role on the agent's login.", 'role']}`. The caption's second item is the narrated word it appears on (add a third item, the occurrence, for a repeated word), so it never shows before the screen does; a number of seconds still works. To enter from the previous scene without an empty frame: `{Visual: ({t}) => <Whip t={t} at={0} id="w12" from={<Previous t={99} />} to={<Change t={t} />} />}`.
 
 Rules the components already follow, and your scenes should too:
 
